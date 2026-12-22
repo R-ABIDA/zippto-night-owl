@@ -179,3 +179,4 @@ def chart_forecast(hist: pd.DataFrame, fc: pd.DataFrame) -> go.Figure:
         line=dict(color=config.PALETTE["accent"], width=2.5, dash="dash"),
     ))
     return _apply_layout(fig, "Daily Night Demand: Actuals vs 4-Week Forecast", height=390, y_title="Night Delivered Orders", x_title="Date (IST)")
+

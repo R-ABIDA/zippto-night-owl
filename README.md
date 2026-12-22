@@ -157,3 +157,4 @@ psql "$DATABASE_URL" -f sql/01_schema.sql
 - Fixed store-night cost (₹2,300) and packaging (₹7) are assumed uniform across all four cities per `cost_sheet.json`.
 - Account tenure shows a small but statistically detectable baseline imbalance (`SMD = -0.026`, `p = 0.009`).
 - Bonus 1 (daytime ordering of night customers) is observational and does not prove causality.
+

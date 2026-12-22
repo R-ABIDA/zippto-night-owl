@@ -28,3 +28,4 @@ def test_sqlite_matches_parquet_counts():
     post = orders.loc[orders["is_since_launch"]]
     assert abs(float(post_net_gmv) - float(post["net_gmv"].sum())) < 0.01
     assert abs(float(night_cm) - float(post.loc[post["is_night_order"], "contribution_margin_inr"].sum())) < 0.01
+

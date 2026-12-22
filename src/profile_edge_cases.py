@@ -122,3 +122,4 @@ print(f"   Total unique non-test, non-refund order_ids: {orders[(~orders['is_tes
 print(f"   Total unique delivered non-test order_ids (all 16 wks): {len(deliv):,}")
 print(f"   Total unique delivered non-test order_ids (since launch): {len(deliv_post):,}")
 print(f"   Total unique delivered non-test order_ids (pre launch): {len(deliv) - len(deliv_post):,}")
+

@@ -157,3 +157,4 @@ if __name__ == "__main__":
     print(res["weekly_forecast"].to_string(index=False))
     print("\n=== FORECAST SUMMARY ===")
     print(json.dumps(res["summary"], indent=2))
+

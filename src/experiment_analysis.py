@@ -369,3 +369,4 @@ if __name__ == "__main__":
     print(exp_res["weekly"][["week_number", "post_launch_week", "fd_orders_per_user", "ctrl_orders_per_user", "orders_per_user_lift_pct", "fd_cm_per_order_inr", "ctrl_cm_per_order_inr"]].to_string(index=False))
     print("\n=== EXPERIMENT SUMMARY ===")
     print(json.dumps(exp_res["summary"], indent=2))
+

@@ -29,3 +29,4 @@ def test_experiment_results_file_integrity():
     assert len(res) >= 10
     assert res["p_value"].between(0, 1).all()
     assert (res["ci_95_low"] <= res["ci_95_high"]).all()
+

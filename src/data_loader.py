@@ -55,3 +55,4 @@ def load_processed_data() -> dict:
         "cost_sheet": json.loads(config.COST_SHEET_JSON.read_text(encoding="utf-8")),
         "data_quality": pd.read_csv(config.REPORTS_DIR / "data_quality_report.csv"),
     }
+

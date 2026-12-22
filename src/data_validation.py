@@ -107,3 +107,4 @@ if __name__ == "__main__":
     print(f"=== VALIDATION PASSED: {res['passed_checks']}/{res['total_checks']} CHECKS ===")
     for c in res["checks"]:
         print(f"  [PASS] {c['check']}: {c['detail']}")
+

@@ -182,3 +182,4 @@ CREATE TABLE fact_delivered_orders (
 CREATE INDEX idx_fact_deliv_cust_period ON fact_delivered_orders(customer_id, is_since_launch, is_night_order);
 CREATE INDEX idx_fact_deliv_city_period ON fact_delivered_orders(city, is_since_launch, is_night_order);
 CREATE INDEX idx_fact_deliv_exp         ON fact_delivered_orders(experiment_group, is_since_launch, is_night_order);
+

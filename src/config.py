@@ -72,3 +72,4 @@ PALETTE = {
     "card_bg": "#FFFFFF",
     "border": "#E2E8F0",
 }
+

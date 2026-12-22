@@ -253,3 +253,4 @@ LEFT JOIN fact_store_nights sn
    AND o.order_date_ist = sn.night_date
    AND o.is_night_order = TRUE
 WHERE o.status = 'DELIVERED';
+

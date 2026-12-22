@@ -307,3 +307,4 @@ def answer_natural_language_question(
         ),
         "table": None,
     }
+

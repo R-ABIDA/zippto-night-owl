@@ -86,3 +86,4 @@ FROM raw_orders o
 LEFT JOIN dim_customers c ON o.customer_id = c.customer_id
 LEFT JOIN dim_stores    s ON o.store_id    = s.store_id
 LEFT JOIN dim_riders    r ON o.rider_id    = r.rider_id;
+

@@ -2,7 +2,7 @@
 -- Zippto Night Owl — The 12 Business Questions (04_business_questions.sql)
 -- ============================================================================
 -- Works on both PostgreSQL and SQLite (with minor boolean literal adjustments:
--- SQLite uses 1/0 for TRUE/FALSE; PostgreSQL uses TRUE/FALSE).
+-- SQLite uses 1/0 for TRUE/FALSE, while PostgreSQL uses TRUE/FALSE.
 -- ============================================================================
 
 -- Q1: How many delivered orders are there after cleaning (all 16 weeks)?
@@ -176,3 +176,4 @@ SELECT
 FROM assigned a
 JOIN night_orders n ON a.experiment_group = n.experiment_group
 ORDER BY a.experiment_group DESC;
+

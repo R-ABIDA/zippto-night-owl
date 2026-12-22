@@ -53,3 +53,4 @@ def test_zero_order_store_nights_handled_correctly():
     assert cal["used_store_night_cost_inr"].sum() == 2300.0
     assert cal["unused_store_night_cost_inr"].sum() == 6900.0
     assert cal.loc[(cal["store_id"] == "S1") & (cal["night_date"] == "2026-09-28"), "allocated_cost_per_order_inr"].iloc[0] == 1150.0
+

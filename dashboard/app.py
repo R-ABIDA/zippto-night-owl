@@ -197,13 +197,29 @@ if page == "Executive Overview":
         ("Night Repeat Rate", f"{repeat_rate:.2f}%", f"{len(night_cust):,} night customers", "positive" if repeat_rate >= 50 else "neutral"),
     ])
 
-    st.markdown(
-        '<div class="callout-box callout-neg"><strong>CFO Decision Preview (Continue Selectively & End Free Delivery):</strong> '
-        'Late-night operations (00:00–03:59 IST) lose <strong>−₹21.52/order</strong> post-launch (−₹6.32 L over 8 weeks), '
-        'with <strong>83.8% of total losses</strong> coming from Hyderabad (−₹52.14/order) and Gurugram (−₹50.65/order). '
-        'Meanwhile, free-delivery lift decayed from <strong>+36.6% (Week 9) to −0.03% (Week 16)</strong> while burning ₹3.94 L in subsidies.</div>',
-        unsafe_allow_html=True,
-    )
+    es = data["exp_summary"]
+    ew = data["exp_weekly"]
+    w_first = ew.sort_values("week_number").iloc[0]
+    w_last = ew.sort_values("week_number").iloc[-1]
+    night_post = post_df.loc[post_df["is_night_order"]] if len(post_df) else pd.DataFrame()
+    if len(night_post):
+        n_cm_ord = night_post["contribution_margin_inr"].mean()
+        n_cm_tot = night_post["contribution_margin_inr"].sum()
+        c_loss = night_post.groupby("city")["contribution_margin_inr"].sum()
+        neg_total = c_loss.loc[c_loss < 0].sum()
+        hg_loss = c_loss.reindex(["Hyderabad", "Gurugram"]).fillna(0).sum()
+        hg_share = (100.0 * hg_loss / neg_total) if neg_total < 0 else 0.0
+        tone_cls = "callout-neg" if n_cm_ord < 0 else "callout-pos"
+        st.markdown(
+            f'<div class="callout-box {tone_cls}"><strong>CFO Decision Preview (Continue Selectively &amp; End Free Delivery):</strong> '
+            f'Filtered night orders (00:00–03:59 IST) average <strong>{ui.fmt_inr(n_cm_ord, 2)}/order</strong> '
+            f'({ui.fmt_inr_compact(n_cm_tot)} total across {len(night_post):,} orders). '
+            f'Hyderabad &amp; Gurugram represent <strong>{hg_share:.1f}%</strong> of negative night contribution in this slice. '
+            f'Overall experiment free-delivery lift decayed from <strong>{w_first["orders_per_user_lift_pct"]:+.1f}% (Wk {int(w_first["week_number"])})</strong> '
+            f'to <strong>{w_last["orders_per_user_lift_pct"]:+.2f}% (Wk {int(w_last["week_number"])})</strong> while burning '
+            f'<strong>{ui.fmt_inr_compact(es["total_delivery_fee_subsidy_inr"])}</strong> in subsidies.</div>',
+            unsafe_allow_html=True,
+        )
 
     weekly = _agg(df, ["week_number", "day_or_night"])
     c1, c2 = st.columns(2)
@@ -406,28 +422,51 @@ elif page == "Customer Analytics":
 elif page == "Experiment Analysis":
     ui.render_header("Free-Delivery Experiment & Novelty Analysis", "User-level randomized evaluation (n = 42,000 assigned users, Sept 28 – Nov 22, 2026)")
     es = data["exp_summary"]
+    er = data["exp_results"]
+    ew = data["exp_weekly"].sort_values("week_number")
+    w_first, w_last = ew.iloc[0], ew.iloc[-1]
+    r_ord = er.loc[er["metric"] == "Night orders per assigned user"].iloc[0]
+    r_cm = er.loc[er["metric"] == "Night contribution margin per assigned user (INR)"].iloc[0]
+    r_aov = er.loc[er["metric"].str.startswith("Night AOV")].iloc[0]
+    r_day = er.loc[er["metric"] == "Day orders per assigned user"].iloc[0]
 
     ui.render_kpi_row([
         ("Free-Delivery Night Rate", f"{es['fd_night_orders_per_user']:.4f}", f"{es['fd_night_orders']:,} / {es['n_free_delivery']:,} users", "neutral"),
         ("Control Night Rate", f"{es['ctrl_night_orders_per_user']:.4f}", f"{es['ctrl_night_orders']:,} / {es['n_control']:,} users", "neutral"),
-        ("Relative Order Lift", f"{es['night_orders_lift_pct']:+.2f}%", "p = 1.66e-10 (8-wk avg)", "positive"),
-        ("CM / Assigned User Diff", f"-₹19.17", f"FD: −₹24.58 vs Ctrl: −₹5.41", "negative"),
+        ("Relative Order Lift", f"{es['night_orders_lift_pct']:+.2f}%", f"p = {r_ord['p_value']:.2e} (8-wk avg)", "positive"),
+        ("CM / Assigned User Diff", ui.fmt_inr(r_cm["abs_diff"], 2), f"FD: {ui.fmt_inr(r_cm['free_delivery'], 2)} vs Ctrl: {ui.fmt_inr(r_cm['control'], 2)}", "negative" if r_cm["abs_diff"] < 0 else "positive"),
     ])
 
     st.markdown(
-        '<div class="callout-box callout-neg"><strong>Novelty Effect Confirmed (p = 0.0022):</strong> '
-        'Free-delivery lift started at <strong>+36.6% in Week 9</strong> but decayed at <strong>−4.26 pp/week</strong>, '
-        'reaching <strong>−0.03% in Week 16</strong>. Meanwhile, waiving the ₹25 delivery fee cost '
-        '<strong>₹393,850</strong> in direct subsidy with no statistically significant AOV or daytime order spillover.</div>',
+        f'<div class="callout-box callout-neg"><strong>Novelty Effect Confirmed (p = {es["novelty_lift_slope_p_value"]:.4f}):</strong> '
+        f'Free-delivery lift started at <strong>{w_first["orders_per_user_lift_pct"]:+.1f}% in Week {int(w_first["week_number"])}</strong> '
+        f'but decayed at <strong>{es["novelty_lift_slope_pp_per_week"]:+.2f} pp/week</strong>, '
+        f'reaching <strong>{w_last["orders_per_user_lift_pct"]:+.2f}% in Week {int(w_last["week_number"])}</strong>. '
+        f'Waiving the {ui.fmt_inr(es["delivery_fee_subsidy_per_order_inr"])} delivery fee cost '
+        f'<strong>{ui.fmt_inr(es["total_delivery_fee_subsidy_inr"])}</strong> in direct subsidy with no statistically significant '
+        f'AOV lift (p = {r_aov["p_value"]:.3f}) or daytime spillover (p = {r_day["p_value"]:.3f}).</div>',
         unsafe_allow_html=True,
     )
 
-    fig_rate, fig_lift = charts.chart_experiment_novelty(data["exp_weekly"])
+    fig_rate, fig_lift = charts.chart_experiment_novelty(ew)
     c1, c2 = st.columns(2)
     with c1:
         st.plotly_chart(fig_rate, use_container_width=True)
     with c2:
         st.plotly_chart(fig_lift, use_container_width=True)
+
+    # City x Fee Policy margin comparison (crucial strategic chart)
+    ec = data["exp_city"].sort_values("ctrl_night_cm_per_order_inr", ascending=False)
+    fig_city_fee = go.Figure()
+    fig_city_fee.add_trace(go.Bar(x=ec["city"], y=ec["ctrl_night_cm_per_order_inr"], name="Control (₹25 Fee)", marker_color=config.PALETTE["positive"]))
+    fig_city_fee.add_trace(go.Bar(x=ec["city"], y=ec["fd_night_cm_per_order_inr"], name="Free Delivery (₹0 Fee)", marker_color=config.PALETTE["negative"]))
+    fig_city_fee.add_hline(y=0, line_color="#0F172A", line_width=1.2)
+    fig_city_fee.update_layout(
+        barmode="group", title="Night CM / Order by City & Fee Policy (₹)",
+        yaxis_title="₹ / Night Order", plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF", height=360,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
+    )
+    st.plotly_chart(fig_city_fee, use_container_width=True)
 
     st.markdown('<div class="section-title">User-Level Hypothesis Tests & 95% Confidence Intervals</div>', unsafe_allow_html=True)
     st.dataframe(data["exp_results"][["metric", "population", "free_delivery", "control", "abs_diff", "rel_lift_pct", "ci_95_low", "ci_95_high", "p_value", "stat_significant"]], use_container_width=True, hide_index=True)

@@ -327,9 +327,54 @@ def _page_footer(canvas, doc):
     canvas.restoreState()
 
 
+def _rs(val: float, decimals: int = 2, show_plus: bool = False) -> str:
+    sign = "-" if val < 0 else ("+" if show_plus and val > 0 else "")
+    return f"{sign}Rs {abs(val):,.{decimals}f}"
+
+
+def _rs_l(val: float, show_plus: bool = False) -> str:
+    sign = "-" if val < 0 else ("+" if show_plus and val > 0 else "")
+    return f"{sign}Rs {abs(val)/1e5:.2f} L"
+
+
 def build_cfo_memo(chart_paths: dict[str, Path]) -> Path:
-    """Create a sharp, strictly ONE-PAGE executive CFO decision memo PDF."""
+    """Create a sharp, strictly ONE-PAGE executive CFO decision memo PDF driven 100% by computed outputs."""
     out_path = config.REPORTS_DIR / "CFO_Memo.pdf"
+    nd = pd.read_csv(config.DATA_PROCESSED_DIR / "night_vs_day_metrics.csv")
+    cn = pd.read_csv(config.DATA_PROCESSED_DIR / "city_night_metrics.csv")
+    ce = pd.read_csv(config.DATA_PROCESSED_DIR / "experiment_by_city.csv")
+    er = pd.read_csv(config.REPORTS_DIR / "experiment_results.csv")
+    ew = pd.read_csv(config.DATA_PROCESSED_DIR / "experiment_weekly.csv").sort_values("week_number")
+    bd = pd.read_csv(config.DATA_PROCESSED_DIR / "bonus_daytime_behavior.csv")
+    es = json.loads((config.DATA_PROCESSED_DIR / "experiment_summary.json").read_text(encoding="utf-8"))
+    sn = json.loads((config.DATA_PROCESSED_DIR / "store_night_summary.json").read_text(encoding="utf-8"))
+    ba = pd.read_csv(config.REPORTS_DIR / "business_answers.csv").set_index("question_id")
+
+    rn = nd.loc[nd["day_or_night"] == "Night"].iloc[0]
+    rd = nd.loc[nd["day_or_night"] == "Day"].iloc[0]
+    cm_tot_l = rn["total_cm_inr"] / 1e5
+    neg_city_tot = cn.loc[cn["total_cm_inr"] < 0, "total_cm_inr"].sum()
+    hg_loss = cn.loc[cn["city"].isin(["Hyderabad", "Gurugram"]), "total_cm_inr"].sum()
+    hg_share_pct = 100.0 * hg_loss / neg_city_tot
+    city_m = cn[["city", "orders", "avg_orders_per_store_night", "night_store_cost_inr", "cm_per_order_inr", "total_cm_inr"]].merge(
+        ce[["city", "ctrl_night_cm_per_order_inr"]], on="city"
+    ).sort_values("ctrl_night_cm_per_order_inr", ascending=False)
+    ben = city_m.loc[city_m["city"] == "Bengaluru"].iloc[0]
+    mum = city_m.loc[city_m["city"] == "Mumbai"].iloc[0]
+    gur = city_m.loc[city_m["city"] == "Gurugram"].iloc[0]
+    hyd = city_m.loc[city_m["city"] == "Hyderabad"].iloc[0]
+
+    w_first, w_last = ew.iloc[0], ew.iloc[-1]
+    r_ord = er.loc[er["metric"] == "Night orders per assigned user"].iloc[0]
+    r_cm = er.loc[er["metric"] == "Night contribution margin per assigned user (INR)"].iloc[0]
+    r_aov = er.loc[er["metric"].str.startswith("Night AOV")].iloc[0]
+    r_day = er.loc[er["metric"] == "Day orders per assigned user"].iloc[0]
+    bd_n = bd.loc[bd["is_night_customer"] == True].iloc[0]
+    bd_d = bd.loc[bd["is_night_customer"] == False].iloc[0]
+    ann_sub_l = es["total_delivery_fee_subsidy_inr"] * (52.0 / 8.0) / 1e5
+    hg_half_fixed = (gur["night_store_cost_inr"] + hyd["night_store_cost_inr"]) / 2.0
+    rep_answer = str(ba.loc["Q8", "answer"])
+
     doc = SimpleDocTemplate(
         str(out_path),
         pagesize=A4,
@@ -342,7 +387,6 @@ def build_cfo_memo(chart_paths: dict[str, Path]) -> Path:
     st = _styles()
     story = []
 
-    # Header banner table
     hdr = Table(
         [[
             Paragraph(
@@ -363,15 +407,14 @@ def build_cfo_memo(chart_paths: dict[str, Path]) -> Path:
     story.append(hdr)
     story.append(Spacer(1, 6))
 
-    # Decision box
     dec = Table(
         [[
             Paragraph(
                 "<font color='#142B4A' size='9.5'><b>EXECUTIVE DECISION: CONTINUE SELECTIVELY</b></font><br/>"
-                "<font color='#1E293B' size='7.9'><b>End the free-delivery waiver immediately, keep night delivery ON at Rs 25 fee in Bengaluru &amp; Mumbai, "
-                "and pause or consolidate night-enabled stores in Hyderabad &amp; Gurugram.</b> Late-night delivery is <i>not</i> inherently broken — "
-                "blended losses of <b>-Rs 6.32 L</b> (-Rs 21.52/order) are driven by (1) the Rs 25 free-delivery subsidy (-Rs 3.94 L) and "
-                "(2) insufficient order density in two cities representing <b>83.8% of total night losses</b>.</font>",
+                f"<font color='#1E293B' size='7.9'><b>End the free-delivery waiver immediately, keep night delivery ON at {_rs(es['delivery_fee_subsidy_per_order_inr'], 0)} fee in Bengaluru &amp; Mumbai, "
+                f"and pause or consolidate night-enabled stores in Hyderabad &amp; Gurugram.</b> Late-night delivery is <i>not</i> inherently broken — "
+                f"blended losses of <b>{_rs_l(rn['total_cm_inr'])}</b> ({_rs(rn['cm_per_order_inr'])}/order) are driven by (1) the {_rs(es['delivery_fee_subsidy_per_order_inr'], 0)} free-delivery subsidy "
+                f"({_rs_l(-es['total_delivery_fee_subsidy_inr'])}) and (2) insufficient order density in two cities representing <b>{hg_share_pct:.1f}% of total night losses</b>.</font>",
                 ParagraphStyle("decp", leading=10.5),
             )
         ]],
@@ -388,10 +431,17 @@ def build_cfo_memo(chart_paths: dict[str, Path]) -> Path:
     story.append(dec)
     story.append(Spacer(1, 6))
 
-    # KPI strip
+    rep_pct_str, rep_detail = rep_answer.split(" (", 1)
+    rep_detail = rep_detail.rstrip(")").replace(" night customers", " users")
     kpi_data = [
-        ["Night CM / Order", "Total Night CM (8 Wks)", "Night Repeat Rate", "Free-Deliv. Subsidy", "Wk 9 -> Wk 16 Lift"],
-        ["-Rs 21.52\n(Day: +Rs 97.17)", "-Rs 6,31,513\n(29,343 orders)", "85.72%\n(7,687 / 8,968 users)", "Rs 3,93,850\n(Rs 25 x 15,754)", "+36.6% -> -0.03%\n(slope -4.26 pp/wk)"],
+        ["Night CM / Order", "Total Night CM (8 Wks)", "Night Repeat Rate", "Free-Deliv. Subsidy", f"Wk {int(w_first['week_number'])} -> Wk {int(w_last['week_number'])} Lift"],
+        [
+            f"{_rs(rn['cm_per_order_inr'])}\n(Day: {_rs(rd['cm_per_order_inr'], show_plus=True)})",
+            f"{_rs(rn['total_cm_inr'], 0)}\n({int(rn['orders']):,} orders)",
+            f"{rep_pct_str}\n({rep_detail})",
+            f"{_rs(es['total_delivery_fee_subsidy_inr'], 0)}\n({_rs(es['delivery_fee_subsidy_per_order_inr'], 0)} x {es['fd_night_orders']:,})",
+            f"{w_first['orders_per_user_lift_pct']:+.1f}% -> {w_last['orders_per_user_lift_pct']:+.2f}%\n(slope {es['novelty_lift_slope_pp_per_week']:+.2f} pp/wk)",
+        ],
     ]
     cw = (A4[0] - 2.7 * cm) / 5.0
     kt = Table(kpi_data, colWidths=[cw] * 5)
@@ -416,24 +466,30 @@ def build_cfo_memo(chart_paths: dict[str, Path]) -> Path:
     # Three strongest pieces of evidence
     story.append(Paragraph("THREE STRONGEST PIECES OF EVIDENCE", st["memo_h"]))
     story.append(Paragraph(
-        "<b>1. Unit Economics (Density &amp; Fee Policy Split):</b> Overall night CM is <b>-Rs 21.52/order</b> (vs +Rs 97.17 day) "
-        "after Rs 58.00 rider cost, Rs 7.00 packaging, and Rs 70.23 allocated fixed store-night cost (896 store-nights x Rs 2,300 = Rs 20.61 L; "
-        "0 zero-order nights). Crucially, under the <b>Rs 25 control fee</b>, <b>Bengaluru (+Rs 10.58/order)</b> and <b>Mumbai (+Rs 4.31/order) "
-        "are already profitable</b>, whereas Hyderabad (-Rs 38.24) and Gurugram (-Rs 37.14) spread the same Rs 5.15 L city fixed cost over half the volume "
-        "(22.6 and 23.4 vs 45.0 and 40.1 orders/store-night).",
+        f"<b>1. Unit Economics (Density &amp; Fee Policy Split):</b> Overall night CM is <b>{_rs(rn['cm_per_order_inr'])}/order</b> (vs {_rs(rd['cm_per_order_inr'], show_plus=True)} day) "
+        f"after {_rs(rn['avg_rider_cost_inr'])} rider cost, {_rs(rn['avg_packaging_cost_inr'])} packaging, and {_rs(rn['avg_night_store_cost_inr'])} allocated fixed store-night cost "
+        f"({sn['total_store_nights']} store-nights = {_rs_l(sn['total_cost_inr'])}; {sn['zero_order_store_nights']} zero-order nights). Crucially, under the "
+        f"<b>{_rs(es['delivery_fee_subsidy_per_order_inr'], 0)} control fee</b>, <b>Bengaluru ({_rs(ben['ctrl_night_cm_per_order_inr'], show_plus=True)}/order)</b> and "
+        f"<b>Mumbai ({_rs(mum['ctrl_night_cm_per_order_inr'], show_plus=True)}/order) are already profitable</b>, whereas Hyderabad ({_rs(hyd['ctrl_night_cm_per_order_inr'])}) and "
+        f"Gurugram ({_rs(gur['ctrl_night_cm_per_order_inr'])}) spread the same {_rs_l(hyd['night_store_cost_inr'])} city fixed cost over half the volume "
+        f"({hyd['avg_orders_per_store_night']:.1f} and {gur['avg_orders_per_store_night']:.1f} vs {ben['avg_orders_per_store_night']:.1f} and {mum['avg_orders_per_store_night']:.1f} orders/store-night).",
         st["memo_b"],
     ))
     story.append(Paragraph(
-        "<b>2. Customer Behavior (High Night Repeat, Zero Day Halo):</b> Night repeat rate is strong at <b>85.72%</b> (7,687 of 8,968 night buyers placed 2+ night orders). "
-        "However, the Growth team's daytime halo hypothesis is <i>not</i> supported: night customers averaged 3.439 daytime orders post-launch vs 3.437 for non-night users "
-        "(and -0.015 vs +0.038 change relative to pre-launch baseline). Higher night refund rates (<b>2.72%</b> vs 1.81% day) further trim economics.",
+        f"<b>2. Customer Behavior (High Night Repeat, Zero Day Halo):</b> Night repeat rate is strong at <b>{rep_pct_str}</b> ({rep_detail}). "
+        f"However, the Growth team's daytime halo hypothesis is <i>not</i> supported: night customers averaged {bd_n['avg_post_day_orders']:.3f} daytime orders post-launch vs "
+        f"{bd_d['avg_post_day_orders']:.3f} for non-night users (and {bd_n['post_vs_pre_day_change']:+.3f} vs {bd_d['post_vs_pre_day_change']:+.3f} change relative to pre-launch baseline). "
+        f"Higher night refund rates (<b>{rn['refund_rate_pct']:.2f}%</b> vs {rd['refund_rate_pct']:.2f}% day) further trim economics.",
         st["memo_b"],
     ))
     story.append(Paragraph(
-        "<b>3. Randomized Free-Delivery Experiment (n = 42,000 Users):</b> Although the 8-week average night-order lift was <b>+14.86%</b> "
-        "(0.7467 vs 0.6501 orders/user, p = 1.66e-10), weekly lift <b>decayed at -4.26 pp/week (p = 0.0022)</b> from <b>+36.6% in Week 9</b> to "
-        "<b>-0.03% in Week 16</b> — a classic novelty effect. Waiving the fee reduced night CM/user by <b>-Rs 19.17</b> (-Rs 24.58 vs -Rs 5.41, p = 4.9e-174) "
-        "with no AOV expansion (Rs 473.89 vs Rs 474.34, p = 0.884) and no daytime spillover (+0.033 orders/user, p = 0.275).",
+        f"<b>3. Randomized Free-Delivery Experiment (n = {es['n_free_delivery']+es['n_control']:,} Users):</b> Although the 8-week average night-order lift was <b>{es['night_orders_lift_pct']:+.2f}%</b> "
+        f"({es['fd_night_orders_per_user']:.4f} vs {es['ctrl_night_orders_per_user']:.4f} orders/user, p = {r_ord['p_value']:.2e}), weekly lift <b>decayed at {es['novelty_lift_slope_pp_per_week']:+.2f} pp/week "
+        f"(p = {es['novelty_lift_slope_p_value']:.4f})</b> from <b>{w_first['orders_per_user_lift_pct']:+.1f}% in Week {int(w_first['week_number'])}</b> to "
+        f"<b>{w_last['orders_per_user_lift_pct']:+.2f}% in Week {int(w_last['week_number'])}</b> — a classic novelty effect. Waiving the fee reduced night CM/user by "
+        f"<b>{_rs(r_cm['abs_diff'])}</b> ({_rs(r_cm['free_delivery'])} vs {_rs(r_cm['control'])}, p = {r_cm['p_value']:.1e}) "
+        f"with no AOV expansion ({_rs(r_aov['free_delivery'])} vs {_rs(r_aov['control'])}, p = {r_aov['p_value']:.3f}) and no daytime spillover "
+        f"({r_day['abs_diff']:+.3f} orders/user, p = {r_day['p_value']:.3f}).",
         st["memo_b"],
     ))
 
@@ -451,13 +507,19 @@ def build_cfo_memo(chart_paths: dict[str, Path]) -> Path:
 
     # Compact City Night Table
     story.append(Paragraph("POST-LAUNCH CITY ECONOMICS SNAPSHOT (BLENDED vs CONTROL Rs 25 FEE)", st["memo_h"]))
-    tbl_data = [
-        ["City", "Orders", "Ord / Store-Nt", "Fixed Store Cost", "Blended CM/Ord", "Ctrl (Rs 25) CM", "Blended Total", "Action"],
-        ["Bengaluru", "10,070", "45.0", "Rs 5,15,200", "-Rs 1.77", "+Rs 10.58", "-Rs 17,816", "Keep ON (Rs 25)"],
-        ["Mumbai", "8,973", "40.1", "Rs 5,15,200", "-Rs 9.41", "+Rs 4.31", "-Rs 84,422", "Keep ON (Rs 25)"],
-        ["Gurugram", "5,239", "23.4", "Rs 5,15,200", "-Rs 50.65", "-Rs 37.14", "-Rs 2,65,380", "Consolidate (2 st.)"],
-        ["Hyderabad", "5,061", "22.6", "Rs 5,15,200", "-Rs 52.14", "-Rs 38.24", "-Rs 2,63,896", "Pause / Consolidate"],
-    ]
+    action_map = {
+        "Bengaluru": f"Keep ON (Rs {es['delivery_fee_subsidy_per_order_inr']:.0f})",
+        "Mumbai": f"Keep ON (Rs {es['delivery_fee_subsidy_per_order_inr']:.0f})",
+        "Gurugram": "Consolidate (2 st.)",
+        "Hyderabad": "Pause / Consolidate",
+    }
+    tbl_data = [["City", "Orders", "Ord / Store-Nt", "Fixed Store Cost", "Blended CM/Ord", f"Ctrl (Rs {es['delivery_fee_subsidy_per_order_inr']:.0f}) CM", "Blended Total", "Action"]]
+    for row in city_m.itertuples():
+        tbl_data.append([
+            row.city, f"{int(row.orders):,}", f"{row.avg_orders_per_store_night:.1f}",
+            _rs(row.night_store_cost_inr, 0), _rs(row.cm_per_order_inr, show_plus=True),
+            _rs(row.ctrl_night_cm_per_order_inr, show_plus=True), _rs(row.total_cm_inr, 0), action_map[row.city],
+        ])
     story.append(_styled_table(tbl_data, col_widths=[2.0*cm, 1.5*cm, 2.25*cm, 2.35*cm, 2.4*cm, 2.5*cm, 2.3*cm, 3.0*cm], font_size=6.8, align_right_cols={1,2,3,4,5,6}))
 
     # Risks + Recommended Actions side by side
@@ -472,12 +534,13 @@ def build_cfo_memo(chart_paths: dict[str, Path]) -> Path:
     )
     actions_text = (
         "<b>THREE RECOMMENDED ACTIONS (NEXT 90 DAYS)</b><br/>"
-        "<b>1. End blanket free delivery immediately:</b> Restore the Rs 25 night delivery fee across all users. Recovers ~<b>Rs 3.94 L / 8 wks</b> "
-        "(~Rs 25.6 L annualized) with minimal sustained volume risk given Week 16 lift fell to -0.03%.<br/>"
-        "<b>2. Right-size Hyderabad &amp; Gurugram footprint:</b> Reduce from 4 to 2 night-enabled dark stores per city (or pause overnight ops), cutting fixed cost by "
-        "<b>~Rs 5.15 L / 8 wks</b> while doubling orders per active store-night toward ~45.<br/>"
-        "<b>3. Protect Bengaluru &amp; Mumbai unit economics:</b> Raise night AOV via a Rs 499+ minimum basket nudge, audit top SKU/packing causes behind the 2.72% refund rate, "
-        "and keep the 15-min SLA (80.3% on-time)."
+        f"<b>1. End blanket free delivery immediately:</b> Restore the Rs {es['delivery_fee_subsidy_per_order_inr']:.0f} night delivery fee across all users. "
+        f"Recovers ~<b>Rs {es['total_delivery_fee_subsidy_inr']/1e5:.2f} L / 8 wks</b> (~Rs {ann_sub_l:.1f} L annualized) with minimal sustained volume risk given "
+        f"Week {int(w_last['week_number'])} lift fell to {w_last['orders_per_user_lift_pct']:+.2f}%.<br/>"
+        f"<b>2. Right-size Hyderabad &amp; Gurugram footprint:</b> Reduce from 4 to 2 night-enabled dark stores per city (or pause overnight ops), cutting fixed cost by "
+        f"<b>~Rs {hg_half_fixed/1e5:.2f} L / 8 wks</b> while doubling orders per active store-night toward ~45.<br/>"
+        f"<b>3. Protect Bengaluru &amp; Mumbai unit economics:</b> Raise night AOV via a Rs 499+ minimum basket nudge, audit top SKU/packing causes behind the {rn['refund_rate_pct']:.2f}% refund rate, "
+        f"and keep the 15-min SLA ({rn['on_time_pct']:.1f}% on-time)."
     )
     ra_tbl = Table(
         [[Paragraph(risks_text, st["memo_b"]), Paragraph(actions_text, st["memo_b"])]],

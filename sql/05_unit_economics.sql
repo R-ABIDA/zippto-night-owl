@@ -63,3 +63,4 @@ FROM fact_delivered_orders
 WHERE is_since_launch = 1
 GROUP BY city, hour_band
 ORDER BY city, hour_band;
+

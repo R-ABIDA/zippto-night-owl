@@ -69,3 +69,4 @@ def test_raw_row_accounting():
         + summary["duplicate_order_id_rows_removed"]
     )
     assert total == summary["raw_rows"]
+

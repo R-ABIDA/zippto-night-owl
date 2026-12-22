@@ -89,3 +89,4 @@ SELECT
 FROM weekly_orders w
 JOIN group_sizes g ON w.experiment_group = g.experiment_group
 ORDER BY w.week_number, w.experiment_group DESC;
+

@@ -530,3 +530,4 @@ if __name__ == "__main__":
     print(json.dumps(res["summary"], indent=2))
     print("\nData Quality Report:")
     print(res["dq_report"][["issue", "rows_affected", "before", "after"]].to_string(index=False))
+
