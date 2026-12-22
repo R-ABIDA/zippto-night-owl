@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets & Environment
+.env
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Raw dataset & oversized generated files (document download instead of redistributing)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*.parquet
+data/processed/*.db
+outputs/cleaned_orders.csv
+outputs/analytical_dataset.csv
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

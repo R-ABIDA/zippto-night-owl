@@ -1,0 +1,13 @@
+{
+  "total_store_nights": 896,
+  "night_enabled_stores": 16,
+  "operating_nights": 56,
+  "zero_order_store_nights": 0,
+  "total_cost_inr": 2060800.0,
+  "unused_cost_inr": 0.0,
+  "avg_orders_per_store_night": 32.74888392857143,
+  "min_orders_per_store_night": 10,
+  "median_orders_per_store_night": 31.0,
+  "max_orders_per_store_night": 66,
+  "avg_cost_per_order_weighted_inr": 70.23140101557442
+}

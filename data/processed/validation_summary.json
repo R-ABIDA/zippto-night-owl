@@ -1,0 +1,71 @@
+{
+  "total_checks": 13,
+  "passed_checks": 13,
+  "checks": [
+    {
+      "check": "unique_order_ids_delivered",
+      "passed": true,
+      "detail": "duplicates=0"
+    },
+    {
+      "check": "unique_order_ids_all_statuses",
+      "passed": true,
+      "detail": "duplicates=0"
+    },
+    {
+      "check": "no_test_orders",
+      "passed": true,
+      "detail": "test_rows=0"
+    },
+    {
+      "check": "delivered_only",
+      "passed": true,
+      "detail": "statuses={'DELIVERED'}"
+    },
+    {
+      "check": "canonical_cities",
+      "passed": true,
+      "detail": "cities=['Bengaluru', 'Gurugram', 'Hyderabad', 'Mumbai']"
+    },
+    {
+      "check": "night_hour_boundaries",
+      "passed": true,
+      "detail": "night=[np.int64(0), np.int64(1), np.int64(2), np.int64(3)], day_overlap=[]"
+    },
+    {
+      "check": "ist_shift_sanity",
+      "passed": true,
+      "detail": "pre_launch_night=0, closed_hours_4_5=0"
+    },
+    {
+      "check": "night_orders_on_enabled_stores_only",
+      "passed": true,
+      "detail": "violations=0"
+    },
+    {
+      "check": "refund_reconciliation",
+      "passed": true,
+      "detail": "refunds_table=3,374,553.45, orders_table=3,374,553.45, diff=0.0000"
+    },
+    {
+      "check": "store_night_cost_reconciliation",
+      "passed": true,
+      "detail": "expected=2,060,800.00, table=2,060,800.00, allocated=2,060,800.00, unused=0.00"
+    },
+    {
+      "check": "contribution_margin_arithmetic",
+      "passed": true,
+      "detail": "max_err=5.68e-14"
+    },
+    {
+      "check": "no_null_key_fields",
+      "passed": true,
+      "detail": "nulls={}"
+    },
+    {
+      "check": "raw_row_accounting",
+      "passed": true,
+      "detail": "sum=340,249, raw=340,249"
+    }
+  ]
+}

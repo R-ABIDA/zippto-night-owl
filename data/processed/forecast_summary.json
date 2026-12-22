@@ -1,0 +1,13 @@
+{
+  "best_model": "7-Day Moving Average",
+  "holdout_days": 14,
+  "training_days_full": 56,
+  "forecast_horizon_days": 28,
+  "total_forecast_4wk_orders": 14151.199999999997,
+  "avg_daily_actual_last_14d": 507.5,
+  "avg_daily_forecast_28d": 505.3999999999999,
+  "total_actual_last_28d": 14280.0,
+  "implied_4wk_growth_pct": -0.9019607843137458,
+  "best_mae": 17.540816326530603,
+  "best_mape_pct": 3.574980392678339
+}

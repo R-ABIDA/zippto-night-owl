@@ -1,0 +1,10 @@
+issue,rows_affected,cleaning_action,before,after
+Duplicate order rows (by order_id),3702,"Normalized city & timestamp first, then deduplicated on order_id keeping native IST 'app' record (1,133 exact raw copies + 2,569 cross-source/spelling copies; status breakdown: 3,477 DELIVERED, 123 REFUNDED, 102 CANCELLED; 3,685 non-test, 17 test)",340249,336547
+City spelling inconsistencies,102359,"Standardized 13 raw variants (Bangalore, BLR, bengaluru , Bombay, mumbai, Gurgaon, gurugram, Hyd, hyderabad ) to 4 canonical names",13,4
+Mixed UTC and IST timestamps,102224,Parsed source_system='legacy_pos' (ISO ...Z) as UTC and converted to Asia/Kolkata (IST); kept 'app' timestamps as IST,102224,0
+Refunds as separate negative rows,10128,"Deduplicated 10,128 raw REFUNDED rows to 10,005 unique negative rows ('-R' suffix); linked to parent delivered orders by order_id without treating as new orders (unmatched=0)",10005,0
+Refund timestamp lag (+6h shift),4303,Inherited parent order IST timestamp & night/day flag when aggregating refunds so night refunds are not misattributed to morning,4303,0
+Test / QA orders,917,"Excluded is_test=True (customer_id='C_TEST_QA', order_id prefix 'T'; 900 unique test orders, including 168 with gmv=1.0 & discount>gmv)",900,0
+Cancelled orders (non-delivered),8661,Retained in cleaned_all_orders for audit; excluded from delivered-order business KPIs & unit economics,325642,316981
+Missing delivered_minutes,18921,"Confirmed 100% of nulls occur exclusively on CANCELLED (8,793 raw) and REFUNDED (10,128 raw) rows; 0 nulls on DELIVERED orders",18921,0
+Missing promo_code,280899,Retained NaN in promo_code (valid no-promo orders); added promo_code_clean='NONE' for grouping,280899,0

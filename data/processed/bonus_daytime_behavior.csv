@@ -1,0 +1,3 @@
+is_night_customer,customers,avg_post_day_orders,avg_pre_launch_orders,avg_day_gmv_per_user,avg_day_aov,post_vs_pre_day_change,segment
+False,33032,3.437303221118915,3.399128118188423,1978.0212672559942,575.4317593300069,0.038175102930491644,Day-Only / Inactive Customers
+True,8968,3.4391168599464765,3.4539473684210527,1976.5446788581623,574.3746591763438,-0.014830508474576272,Night Customers (1+ night order)

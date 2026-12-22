@@ -1,0 +1,19 @@
+period,step,per_order_inr,total_inr,kind
+Night,GMV,475.07597246361996,13940154.26,total
+Night,Discounts,-10.840027945336196,-318078.94,relative
+Night,COGS (78% of GMV-Disc),-362.10403672426133,-10625218.7496,relative
+Night,Delivery Fee,11.577718706335412,339725.0,relative
+Night,Net Revenue,113.70962650035784,3336581.5704,subtotal
+Night,Rider Cost,-58.0,-1701894.0,relative
+Night,Packaging Cost,-7.0,-205401.0,relative
+Night,Night Store Cost,-70.23140101557442,-2060800.0,relative
+Night,Contribution Margin,-21.521774515216574,-631513.4295999999,total
+Day,GMV,575.3007707278558,83063651.18,total
+Day,Discounts,-11.726497025273058,-1693106.82,relative
+Day,COGS (78% of GMV-Disc),-439.58793348801464,-63469024.600800015,relative
+Day,Delivery Fee,15.0,2165745.0,relative
+Day,Net Revenue,138.9863402145682,20067264.7592,subtotal
+Day,Rider Cost,-34.81206236191241,-5026270.0,relative
+Day,Packaging Cost,-7.0,-1010681.0,relative
+Day,Night Store Cost,-0.0,-0.0,relative
+Day,Contribution Margin,97.17427785265578,14030313.7592,total
