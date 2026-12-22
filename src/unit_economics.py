@@ -2,20 +2,16 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 import numpy as np
 import pandas as pd
 
 from src import config
+from src.db import run_query
 
 
 def _run_sql(query: str) -> pd.DataFrame:
-    """Execute a SQL query against the local analytical SQLite DB."""
-    conn = sqlite3.connect(config.SQLITE_DB_PATH)
-    try:
-        return pd.read_sql_query(query, conn)
-    finally:
-        conn.close()
+    """Execute a SQL query via SQLAlchemy (PostgreSQL when configured, else SQLite fallback)."""
+    return run_query(query)
 
 
 def compute_unit_economics_tables(save_outputs: bool = True) -> dict:

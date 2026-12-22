@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src import config
+from src.db import get_db_status
 from dashboard import charts, components as ui
 
 st.set_page_config(
@@ -97,6 +98,8 @@ with st.sidebar:
     sel_exp = st.multiselect("Experiment Group", ["free_delivery", "control"], default=["free_delivery", "control"])
 
     st.markdown("---")
+    db_info = get_db_status()
+    st.caption(f"DB Backend: **{db_info['label']}**")
     st.caption("Data: Zippto Night Owl v1.1 (16 weeks: Aug 3 – Nov 22, 2026)")
 
 # Apply sidebar filters
