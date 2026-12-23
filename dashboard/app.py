@@ -31,20 +31,39 @@ ui.inject_theme()
 
 st.markdown("""
 <style>
+/* Date input field */
 div[data-testid="stDateInput"] input {
     background-color: #EAF2FB !important;
     color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
     border: 1px solid #8FB4DD !important;
     border-radius: 10px !important;
 }
 
+/* Calendar popup date numbers */
+div[data-testid="stDateInput"] [data-baseweb="calendar"] button,
+div[data-testid="stDateInput"] [data-baseweb="calendar"] button div {
+    color: #000000 !important;
+}
+
+/* Calendar day labels */
+div[data-testid="stDateInput"] [data-baseweb="calendar"] [role="gridcell"] {
+    color: #000000 !important;
+}
+
+/* Selected date */
+div[data-testid="stDateInput"] [aria-selected="true"] {
+    color: #FFFFFF !important;
+    background-color: #2463A6 !important;
+}
+
+/* Focus border */
 div[data-testid="stDateInput"] input:focus {
     border: 2px solid #2463A6 !important;
     box-shadow: 0 0 0 2px rgba(36, 99, 166, 0.15) !important;
 }
 </style>
 """, unsafe_allow_html=True)
-
 
 @st.cache_data(show_spinner="Loading analytical dataset...")
 def load_all() -> dict:
