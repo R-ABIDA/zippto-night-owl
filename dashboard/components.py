@@ -15,18 +15,24 @@ CUSTOM_CSS = """
     color: #0F172A;
 }
 /* Sidebar enterprise navy */
-[data-testid="stSidebar"] {
-    background-color: #142B4A;
-}
-[data-testid="stSidebar"] * {
-    color: #F1F5F9 !important;
-}
 [data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] > div,
-[data-testid="stSidebar"] .stMultiSelect div[data-baseweb="select"] > div,
-[data-testid="stSidebar"] .stDateInput input {
+[data-testid="stSidebar"] .stMultiSelect div[data-baseweb="select"] > div {
     background-color: #1E3A5F !important;
     border-color: #335580 !important;
     color: #FFFFFF !important;
+}
+
+/* Sidebar date input — black date numbers */
+[data-testid="stSidebar"] .stDateInput input {
+    background-color: #FFFFFF !important;
+    border: 1px solid #8FB4DD !important;
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    opacity: 1 !important;
+}
+[data-testid="stSidebar"] .stDateInput input:focus {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
 }
 /* Main area inputs & dropdowns — crisp white surface with dark slate text */
 [data-testid="stMain"] .stSelectbox div[data-baseweb="select"] > div,
