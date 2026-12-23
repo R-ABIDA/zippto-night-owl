@@ -25,6 +25,8 @@ def build_postgres_url() -> str | URL | None:
     """Return a PostgreSQL SQLAlchemy URL from env vars if configured, else None."""
     direct = os.getenv("DATABASE_URL", "").strip()
     if direct:
+        if direct.startswith("postgres://"):
+            direct = "postgresql://" + direct[len("postgres://"):]
         return direct
 
     pg_user = os.getenv("PGUSER", "").strip()

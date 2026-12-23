@@ -49,10 +49,17 @@ def _get_setting(key: str, secrets: Mapping | None = None) -> str:
     return ""
 
 
+def _normalize_pg_url(url: str) -> str:
+    """Normalize postgres:// or postgresql:// URLs to use installed psycopg driver cleanly."""
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://"):]
+    return url
+
+
 def _bootstrap_from_postgres(db_url: str) -> None:
     """Pull core tables from PostgreSQL into `data/processed/` and compute derived outputs."""
     config.DATA_PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(db_url, pool_pre_ping=True, future=True)
+    engine = create_engine(_normalize_pg_url(db_url), pool_pre_ping=True, future=True)
 
     with engine.connect() as conn:
         orders = pd.read_sql_query(text("SELECT * FROM fact_delivered_orders"), conn)
