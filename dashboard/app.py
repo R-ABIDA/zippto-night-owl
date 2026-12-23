@@ -48,9 +48,6 @@ div[data-testid="stDateInput"] input:focus {
 
 @st.cache_data(show_spinner="Loading analytical dataset...")
 def load_all() -> dict:
-
-@st.cache_data(show_spinner="Loading analytical dataset...")
-def load_all() -> dict:
     try:
         data_source = ensure_dashboard_data(st.secrets if hasattr(st, "secrets") else None)
     except Exception as exc:
