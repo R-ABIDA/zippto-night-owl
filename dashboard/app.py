@@ -28,41 +28,36 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 ui.inject_theme()
+
 st.markdown("""
 <style>
-/* Date input text */
-div[data-testid="stDateInput"] input {
+/* Date input: force all date text to black */
+div[data-testid="stDateInput"] input,
+div[data-testid="stDateInput"] input[type="text"] {
     color: #000000 !important;
     -webkit-text-fill-color: #000000 !important;
+    caret-color: #000000 !important;
+    background-color: #FFFFFF !important;
+    opacity: 1 !important;
+}
+
+/* Date input internal text */
+div[data-testid="stDateInput"] [data-baseweb="input"] {
+    color: #000000 !important;
     background-color: #FFFFFF !important;
 }
 
-/* Selected text */
-div[data-testid="stDateInput"] input::selection {
+/* Calendar numbers */
+[data-baseweb="calendar"] button,
+[data-baseweb="calendar"] button span {
     color: #000000 !important;
-    background-color: #DCE8F5 !important;
 }
 
-/* Chrome date segments */
-div[data-testid="stDateInput"] input::-webkit-datetime-edit,
-div[data-testid="stDateInput"] input::-webkit-datetime-edit-day-field,
-div[data-testid="stDateInput"] input::-webkit-datetime-edit-month-field,
-div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field {
+/* Focused date segment */
+div[data-testid="stDateInput"] input:focus {
     color: #000000 !important;
     -webkit-text-fill-color: #000000 !important;
-}
-
-div[data-testid="stDateInput"] input::-webkit-datetime-edit-day-field:focus,
-div[data-testid="stDateInput"] input::-webkit-datetime-edit-month-field:focus,
-div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field:focus {
-    color: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
-    background-color: #DCE8F5 !important;
-}
-
-/* Calendar popup numbers */
-div[data-testid="stDateInput"] [data-baseweb="calendar"] button {
-    color: #000000 !important;
+    border-color: #2463A6 !important;
 }
 </style>
 """, unsafe_allow_html=True)
