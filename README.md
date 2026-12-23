@@ -6,14 +6,6 @@
 [![Tests](https://img.shields.io/badge/Tests-25%2F25%20Passed-16A34A)](tests/)
 [![Live Dashboard](https://img.shields.io/badge/Live-Dashboard-16A34A)](https://night-owl-insights.streamlit.app/)
 
-# Zippto Night Owl — Are Late-Night Orders Making or Losing Money?
-
-[![Python](https://img.shields.io/badge/Python-3.13-2463A6)](https://www.python.org/)
-[![SQL](https://img.shields.io/badge/SQL-PostgreSQL%20%7C%20SQLite-142B4A)](sql/)
-[![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B)](dashboard/app.py)
-[![Tests](https://img.shields.io/badge/Tests-25%2F25%20Passed-16A34A)](tests/)
-[![Live Dashboard](https://img.shields.io/badge/Live-Dashboard-16A34A)](https://night-owl-insights.streamlit.app/)
-
 ---
 
 ## Live Dashboard
