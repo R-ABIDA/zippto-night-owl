@@ -317,12 +317,18 @@ FROM fact_delivered_orders WHERE is_since_launch = 1 GROUP BY is_night_order ORD
 night_orders AS (
   SELECT e.experiment_group, COUNT(o.order_id) AS night_orders
   FROM experiment_assignment e
-  LEFT JOIN fact_delivered_orders o ON e.customer_id = o.customer_id AND o.is_since_launch = 1 AND o.is_night_order = 1
+  LEFT JOIN fact_delivered_orders o ON e.customer_id = o.customer_id AND o.is_since_launch = TRUE AND o.is_night_order = TRUE
   GROUP BY e.experiment_group
-)
-SELECT a.experiment_group, a.assigned_users, n.night_orders,
-       ROUND(1.0 * n.night_orders / a.assigned_users, 6) AS night_orders_per_assigned_user
-FROM assigned a JOIN night_orders n ON a.experiment_group = n.experiment_group ORDER BY a.experiment_group DESC;""",
+),
+rates AS (
+  SELECT a.experiment_group, a.assigned_users, n.night_orders, 1.0 * n.night_orders / a.assigned_users AS rate
+  FROM assigned a JOIN night_orders n ON a.experiment_group = n.experiment_group
+),
+ctrl AS (SELECT rate AS control_rate FROM rates WHERE experiment_group = 'control')
+SELECT r.experiment_group, r.assigned_users, r.night_orders,
+       ROUND(r.rate::NUMERIC, 6) AS night_orders_per_assigned_user,
+       ROUND((100.0 * (r.rate - c.control_rate) / c.control_rate)::NUMERIC, 2) AS lift_vs_control_pct
+FROM rates r CROSS JOIN ctrl c ORDER BY r.experiment_group DESC;""",
         ),
     }
 
@@ -353,7 +359,9 @@ FROM assigned a JOIN night_orders n ON a.experiment_group = n.experiment_group O
     q9_d = r9.loc[r9["order_period"] == "Day", "refund_rate_pct"].iloc[0]
     fd = r12.loc[r12["experiment_group"] == "free_delivery"].iloc[0]
     ct = r12.loc[r12["experiment_group"] == "control"].iloc[0]
-    lift_pct = 100.0 * (fd["night_orders_per_assigned_user"] - ct["night_orders_per_assigned_user"]) / ct["night_orders_per_assigned_user"]
+    fd_rate = float(fd["night_orders"]) / float(fd["assigned_users"])
+    ct_rate = float(ct["night_orders"]) / float(ct["assigned_users"])
+    lift_pct = 100.0 * (fd_rate - ct_rate) / ct_rate
 
     rows = [
         ("Q1", queries["Q1"][0], f"{int(r1.iloc[0, 0]):,} delivered orders", queries["Q1"][1],

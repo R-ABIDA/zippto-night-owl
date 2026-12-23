@@ -93,3 +93,4 @@ def load_into_postgres() -> None:
 
 if __name__ == "__main__":
     load_into_postgres()
+

@@ -85,24 +85,38 @@ def get_db_status() -> dict[str, Any]:
     }
 
 
-def adapt_bool_literals(sql: str, backend: str) -> str:
-    """Convert SQLite-style `= 1`/`= 0` boolean flags to PostgreSQL `= TRUE`/`= FALSE` when needed."""
-    if backend != "postgresql":
-        return sql
-    replacements = [
-        ("is_since_launch = 1", "is_since_launch = TRUE"),
-        ("is_since_launch = 0", "is_since_launch = FALSE"),
-        ("is_night_order = 1", "is_night_order = TRUE"),
-        ("is_night_order = 0", "is_night_order = FALSE"),
-        ("is_on_time = 1", "is_on_time = TRUE"),
-        ("is_on_time = 0", "is_on_time = FALSE"),
-        ("is_zero_order_night = 1", "is_zero_order_night = TRUE"),
-        ("is_zero_order_night = 0", "is_zero_order_night = FALSE"),
-    ]
+def adapt_sql_for_backend(sql: str, backend: str) -> str:
+    """Adapt boolean literals and numeric casts between canonical PostgreSQL and SQLite fallback."""
     out = sql
-    for old, new in replacements:
+    if backend == "postgresql":
+        pg_reps = [
+            ("is_since_launch = 1", "is_since_launch = TRUE"),
+            ("is_since_launch = 0", "is_since_launch = FALSE"),
+            ("is_night_order = 1", "is_night_order = TRUE"),
+            ("is_night_order = 0", "is_night_order = FALSE"),
+            ("is_on_time = 1", "is_on_time = TRUE"),
+            ("is_on_time = 0", "is_on_time = FALSE"),
+            ("is_zero_order_night = 1", "is_zero_order_night = TRUE"),
+            ("is_zero_order_night = 0", "is_zero_order_night = FALSE"),
+        ]
+        for old, new in pg_reps:
+            out = out.replace(old, new)
+        return out
+
+    # SQLite fallback: adapt canonical PostgreSQL syntax to SQLite
+    sq_reps = [
+        ("::NUMERIC", ""),
+        ("::SMALLINT", ""),
+        ("= TRUE", "= 1"),
+        ("= FALSE", "= 0"),
+    ]
+    for old, new in sq_reps:
         out = out.replace(old, new)
     return out
+
+
+# Backward-compatible alias
+adapt_bool_literals = adapt_sql_for_backend
 
 
 def run_query(query: str, backend_override: str | None = None) -> pd.DataFrame:
@@ -113,7 +127,7 @@ def run_query(query: str, backend_override: str | None = None) -> pd.DataFrame:
     else:
         engine, backend = get_engine_and_backend()
 
-    sql = adapt_bool_literals(query, backend)
+    sql = adapt_sql_for_backend(query, backend)
     with engine.connect() as conn:
         return pd.read_sql_query(text(sql), conn)
 
@@ -121,3 +135,4 @@ def run_query(query: str, backend_override: str | None = None) -> pd.DataFrame:
 def reset_engine_cache() -> None:
     """Clear cached SQLAlchemy engine (useful after updating .env or in tests)."""
     get_engine_and_backend.cache_clear()
+

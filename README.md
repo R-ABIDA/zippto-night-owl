@@ -3,7 +3,7 @@
 [![Python](https://img.shields.io/badge/Python-3.13-2463A6)](https://www.python.org/)
 [![SQL](https://img.shields.io/badge/SQL-PostgreSQL%20%7C%20SQLite-142B4A)](sql/)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B)](dashboard/app.py)
-[![Tests](https://img.shields.io/badge/Tests-15%2F15%20Passed-16A34A)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-25%2F25%20Passed-16A34A)](tests/)
 
 > **Executive Decision: CONTINUE SELECTIVELY** — Restore the ₹25 night delivery fee immediately, keep night delivery ON in **Bengaluru (+₹10.58/order at ₹25 fee)** and **Mumbai (+₹4.31/order at ₹25 fee)**, and consolidate/pause low-density night stores in **Hyderabad (−₹38.24/order)** and **Gurugram (−₹37.14/order)**.
 
@@ -30,7 +30,7 @@ This end-to-end analytics project cleans every planted data quality issue, recon
 | **Control (₹25 fee) Night CM / Order** | **Bengaluru +₹10.58 \| Mumbai +₹4.31** | **Hyderabad −₹38.24 \| Gurugram −₹37.14** |
 | **Night Repeat Rate (2+ orders)** | **85.72%** (7,687 / 8,968 customers) | Strong repeat intent within 8 weeks |
 | **Night Refund Rate (GMV basis)** | **2.72%** vs **1.81%** Day | Inherited parent IST timestamp (+6h lag fixed!) |
-| **Free-Delivery Experiment Lift** | **+14.86%** 8-wk avg (`p = 1.66e-10`) | **Decayed from +36.6% (Wk 9) → −0.03% (Wk 16)** |
+| **Free-Delivery Experiment Lift** | **+14.85%** 8-wk avg (`p = 1.66e-10`) | **Decayed from +36.6% (Wk 9) → −0.03% (Wk 16)** |
 | **Free-Delivery Subsidy Cost** | **₹3,93,850** (`₹25 × 15,754 orders`) | Night CM/user **−₹24.58** vs **−₹5.41** control |
 | **Daytime Halo (Observational)** | **3.439 vs 3.437** day orders | No evidence of daytime ordering spillover |
 
@@ -111,22 +111,26 @@ python -m src.experiment_analysis
 python -m src.forecasting
 python -m src.report_generator
 
-# 4. Run automated test suite (15/15 passing)
+# 4. Run automated test suite (25/25 passing, incl. live PostgreSQL check)
 pytest tests/ -v
 
 # 5. Launch the interactive Streamlit BI dashboard
 streamlit run dashboard/app.py
 ```
 
-### PostgreSQL Setup (Optional)
+### PostgreSQL Setup (Verified Live on Neon PostgreSQL)
 
-All scripts in `sql/` (`01_schema.sql` through `06_experiment_analysis.sql`) target **PostgreSQL 15+** directly. To load into PostgreSQL instead of the built-in zero-config SQLite analytical database, set `DATABASE_URL` via environment variable (never commit credentials):
+All 6 SQL scripts in `sql/` (`01_schema.sql` through `06_experiment_analysis.sql`) use canonical **PostgreSQL 15+** syntax (`TRUE`/`FALSE`, `::NUMERIC`, explicit `INSERT` column lists, idempotent `TRUNCATE`). Every statement across `02`, `04`, `05`, and `06` plus the `03_cleaning.sql` CTE pipeline was executed and verified directly against **Neon PostgreSQL** (`11` tables, `1,078,068` total rows, exact match with Pandas/SQLite).
+
+To connect your own PostgreSQL instance (never commit `.env` or passwords):
 
 ```bash
-export DATABASE_URL="postgresql+psycopg2://<user>:<password>@localhost:5432/zippto_night_owl"
-psql "$DATABASE_URL" -f sql/01_schema.sql
-# Load raw CSVs with \copy, then execute 02_data_quality.sql through 06_experiment_analysis.sql
+cp .env.example .env
+# Edit .env with your DATABASE_URL (or PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD)
+python -m src.setup_postgres
 ```
+
+When `DATABASE_URL` is absent or unreachable, `src/db.py` automatically falls back to the local SQLite database (`data/processed/zippto_night_owl.db`) and adapts PostgreSQL boolean syntax transparently.
 
 ---
 
@@ -140,9 +144,12 @@ psql "$DATABASE_URL" -f sql/01_schema.sql
 
 ## Streamlit Community Cloud Deployment
 
-1. Push this repository to a **public GitHub repository** (created after 21 December 2026, 12:00 AM IST).
+1. Push this repository to a **public GitHub repository**.
 2. In [Streamlit Community Cloud](https://share.streamlit.io/), click **New app** → select repo → set Main file path to `dashboard/app.py`.
-3. Note: Since raw & large parquet files are gitignored, either commit a lightweight aggregated summary bundle or configure `src/data_cleaning.py` / dataset download URL in Streamlit secrets (`DATA_URL`) if deploying with live order-level filtering.
+3. In **App Settings → Secrets**, configure **one** data source (see [`.streamlit/secrets.toml.example`](.streamlit/secrets.toml.example)):
+   - **`DATABASE_URL`** — pull live tables from PostgreSQL (recommended, e.g., Neon) on first boot, **or**
+   - **`DATA_URL`** — download the official dataset ZIP and run the full reproducible cleaning pipeline automatically on first boot.
+4. `src/bootstrap_data.py` handles cloud initialization safely with zero hardcoded credentials or local path dependencies.
 
 ---
 

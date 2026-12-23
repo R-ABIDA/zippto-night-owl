@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src import config
+from src.bootstrap_data import ensure_dashboard_data
 from src.db import get_db_status
 from dashboard import charts, components as ui
 
@@ -31,9 +32,15 @@ ui.inject_theme()
 
 @st.cache_data(show_spinner="Loading analytical dataset...")
 def load_all() -> dict:
+    try:
+        data_source = ensure_dashboard_data(st.secrets if hasattr(st, "secrets") else None)
+    except Exception as exc:
+        st.error(str(exc))
+        st.stop()
     p = config.DATA_PROCESSED_DIR
     r = config.REPORTS_DIR
     return {
+        "data_source": data_source,
         "orders": pd.read_parquet(p / "analytical_orders.parquet"),
         "store_nights": pd.read_parquet(p / "store_night_calendar.parquet"),
         "exp_users": pd.read_parquet(p / "experiment_user_level.parquet"),

@@ -7,6 +7,7 @@ import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 from src import config
+from src.db import adapt_sql_for_backend
 
 APP_PATH = str(config.PROJECT_ROOT / "dashboard" / "app.py")
 
@@ -64,7 +65,9 @@ def test_sql_files_execute_cleanly():
             ]
             assert len(stmts) > 0, f"No statements found in {fname}"
             for i, stmt in enumerate(stmts, 1):
-                df = pd.read_sql_query(stmt, conn)
+                sq_stmt = adapt_sql_for_backend(stmt, "sqlite")
+                df = pd.read_sql_query(sq_stmt, conn)
                 assert len(df) > 0, f"{fname} statement #{i} returned 0 rows"
     finally:
         conn.close()
+

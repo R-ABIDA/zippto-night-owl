@@ -52,13 +52,19 @@ Q9,What is the refund rate (refunded GMV as % of GMV) for night and for day orde
 FROM fact_delivered_orders WHERE is_since_launch = 1 GROUP BY is_night_order ORDER BY is_night_order DESC;","Refunds linked to parent order_id and classified by parent IST timestamp (avoiding the +6h refund timestamp lag that would otherwise misclassify 4,303 night refunds as morning!).",Validated
 Q10,How many duplicate order rows did you remove?,"3,702 duplicate rows removed",SELECT COUNT(*) - COUNT(DISTINCT order_id) AS duplicate_order_rows_removed FROM raw_orders;,"Includes 1,133 exact raw copies plus 2,569 cross-source (app vs legacy_pos) / city-spelling duplicates detected only after normalizing timestamps and city names.",Validated
 Q11,How many raw rows have timestamps stamped in UTC?,"102,224 raw rows",SELECT COUNT(*) AS raw_utc_timestamp_rows FROM raw_orders WHERE source_system = 'legacy_pos' OR created_at LIKE '%Z';,Every row with source_system='legacy_pos' (100% ending in 'Z' ISO UTC suffix). Post-conversion hourly curve matches native IST 'app' hour-for-hour with 0 orders in closed hours 04:00–05:59 IST.,Validated
-Q12,"Experiment: how many night orders per assigned user did the free-delivery group and control group place since launch, and what is the % lift?","Free-delivery: 0.7467 (15,754/21,098) | Control: 0.6501 (13,589/20,902) | Lift: +14.86%","WITH assigned AS (SELECT experiment_group, COUNT(*) AS assigned_users FROM experiment_assignment GROUP BY experiment_group),
+Q12,"Experiment: how many night orders per assigned user did the free-delivery group and control group place since launch, and what is the % lift?","Free-delivery: 0.7467 (15,754/21,098) | Control: 0.6501 (13,589/20,902) | Lift: +14.85%","WITH assigned AS (SELECT experiment_group, COUNT(*) AS assigned_users FROM experiment_assignment GROUP BY experiment_group),
 night_orders AS (
   SELECT e.experiment_group, COUNT(o.order_id) AS night_orders
   FROM experiment_assignment e
-  LEFT JOIN fact_delivered_orders o ON e.customer_id = o.customer_id AND o.is_since_launch = 1 AND o.is_night_order = 1
+  LEFT JOIN fact_delivered_orders o ON e.customer_id = o.customer_id AND o.is_since_launch = TRUE AND o.is_night_order = TRUE
   GROUP BY e.experiment_group
-)
-SELECT a.experiment_group, a.assigned_users, n.night_orders,
-       ROUND(1.0 * n.night_orders / a.assigned_users, 6) AS night_orders_per_assigned_user
-FROM assigned a JOIN night_orders n ON a.experiment_group = n.experiment_group ORDER BY a.experiment_group DESC;","Computed strictly at the assigned-user level using experiment_assignment (42,000 users) as the denominator.",Validated
+),
+rates AS (
+  SELECT a.experiment_group, a.assigned_users, n.night_orders, 1.0 * n.night_orders / a.assigned_users AS rate
+  FROM assigned a JOIN night_orders n ON a.experiment_group = n.experiment_group
+),
+ctrl AS (SELECT rate AS control_rate FROM rates WHERE experiment_group = 'control')
+SELECT r.experiment_group, r.assigned_users, r.night_orders,
+       ROUND(r.rate::NUMERIC, 6) AS night_orders_per_assigned_user,
+       ROUND((100.0 * (r.rate - c.control_rate) / c.control_rate)::NUMERIC, 2) AS lift_vs_control_pct
+FROM rates r CROSS JOIN ctrl c ORDER BY r.experiment_group DESC;","Computed strictly at the assigned-user level using experiment_assignment (42,000 users) as the denominator.",Validated
