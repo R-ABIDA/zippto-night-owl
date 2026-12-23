@@ -28,6 +28,51 @@ CUSTOM_CSS = """
     border-color: #335580 !important;
     color: #FFFFFF !important;
 }
+/* Main area inputs & dropdowns — crisp white surface with dark slate text */
+[data-testid="stMain"] .stSelectbox div[data-baseweb="select"] > div,
+[data-testid="stMain"] .stTextInput input,
+[data-testid="stMain"] .stMultiSelect div[data-baseweb="select"] > div,
+[data-testid="stMain"] .stDateInput input {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 8px !important;
+}
+[data-testid="stMain"] .stSelectbox div[data-baseweb="select"] span,
+[data-testid="stMain"] .stSelectbox div[data-baseweb="select"] div,
+[data-testid="stMain"] .stSelectbox svg {
+    color: #0F172A !important;
+    fill: #0F172A !important;
+}
+[data-testid="stMain"] .stTextInput input::placeholder {
+    color: #64748B !important;
+    opacity: 1 !important;
+}
+[data-testid="stMain"] .stTextInput input:focus,
+[data-testid="stMain"] .stSelectbox div[data-baseweb="select"] > div:focus-within {
+    border-color: #2463A6 !important;
+    box-shadow: 0 0 0 2px rgba(36, 99, 166, 0.18) !important;
+}
+div[data-baseweb="popover"] ul,
+div[data-baseweb="popover"] li {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+}
+div[data-baseweb="popover"] li:hover {
+    background-color: #EBF2FA !important;
+    color: #142B4A !important;
+}
+/* Main area download buttons */
+[data-testid="stMain"] .stDownloadButton button {
+    background-color: #2463A6 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 8px !important;
+}
+[data-testid="stMain"] .stDownloadButton button:hover {
+    background-color: #142B4A !important;
+    color: #FFFFFF !important;
+}
 /* Main header banner */
 .hero-banner {
     background: linear-gradient(135deg, #142B4A 0%, #2463A6 100%);
