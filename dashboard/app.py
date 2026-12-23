@@ -29,6 +29,25 @@ st.set_page_config(
 )
 ui.inject_theme()
 
+st.markdown("""
+<style>
+div[data-testid="stDateInput"] input {
+    background-color: #EAF2FB !important;
+    color: #142B4A !important;
+    border: 1px solid #8FB4DD !important;
+    border-radius: 10px !important;
+}
+
+div[data-testid="stDateInput"] input:focus {
+    border: 2px solid #2463A6 !important;
+    box-shadow: 0 0 0 2px rgba(36, 99, 166, 0.15) !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+@st.cache_data(show_spinner="Loading analytical dataset...")
+def load_all() -> dict:
 
 @st.cache_data(show_spinner="Loading analytical dataset...")
 def load_all() -> dict:
