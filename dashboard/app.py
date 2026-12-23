@@ -31,36 +31,33 @@ ui.inject_theme()
 
 st.markdown("""
 <style>
-/* Date input: force all date text to black */
-div[data-testid="stDateInput"] input,
-div[data-testid="stDateInput"] input[type="text"] {
+/* Always show date text in black */
+div[data-testid="stDateInput"] input {
     color: #000000 !important;
     -webkit-text-fill-color: #000000 !important;
-    caret-color: #000000 !important;
-    background-color: #FFFFFF !important;
     opacity: 1 !important;
-}
-
-/* Date input internal text */
-div[data-testid="stDateInput"] [data-baseweb="input"] {
-    color: #000000 !important;
     background-color: #FFFFFF !important;
+    caret-color: #000000 !important;
 }
 
-/* Calendar numbers */
-[data-baseweb="calendar"] button,
-[data-baseweb="calendar"] button span {
-    color: #000000 !important;
-}
-
-/* Focused date segment */
+/* Keep text black when clicking or focusing */
 div[data-testid="stDateInput"] input:focus {
     color: #000000 !important;
     -webkit-text-fill-color: #000000 !important;
-    border-color: #2463A6 !important;
+    background-color: #FFFFFF !important;
+}
+
+/* Date text segments */
+div[data-testid="stDateInput"] input::-webkit-datetime-edit,
+div[data-testid="stDateInput"] input::-webkit-datetime-edit-day-field,
+div[data-testid="stDateInput"] input::-webkit-datetime-edit-month-field,
+div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
 }
 </style>
 """, unsafe_allow_html=True)
+
 
 @st.cache_data(show_spinner="Loading analytical dataset...")
 def load_all() -> dict:
