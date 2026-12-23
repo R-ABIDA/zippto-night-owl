@@ -33,7 +33,7 @@ st.markdown("""
 <style>
 div[data-testid="stDateInput"] input {
     background-color: #EAF2FB !important;
-    color: #00000 !important;
+    color: #000000 !important;
     border: 1px solid #8FB4DD !important;
     border-radius: 10px !important;
 }
