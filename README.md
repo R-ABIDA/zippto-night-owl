@@ -6,6 +6,20 @@
 [![Tests](https://img.shields.io/badge/Tests-25%2F25%20Passed-16A34A)](tests/)
 [![Live Dashboard](https://img.shields.io/badge/Live-Dashboard-16A34A)](https://night-owl-insights.streamlit.app/)
 
+
+---
+
+## Live Dashboard
+
+<badge color="success">Live</badge>
+
+**Explore the deployed NightOwl Insights dashboard:**
+
+[https://night-owl-insights.streamlit.app/](https://night-owl-insights.streamlit.app/)
+
+The interactive Streamlit dashboard presents night-time business performance, city-level unit economics, delivery-fee experiment results, and supporting analytics.
+
+---
 > **Executive Decision: CONTINUE SELECTIVELY** — Restore the ₹25 night delivery fee immediately, keep night delivery ON in **Bengaluru (+₹10.58/order at ₹25 fee)** and **Mumbai (+₹4.31/order at ₹25 fee)**, and consolidate/pause low-density night stores in **Hyderabad (−₹38.24/order)** and **Gurugram (−₹37.14/order)**.
 
 ---
@@ -43,19 +57,6 @@ This end-to-end analytics project cleans every planted data quality issue, recon
 
 ![Night Order Economics Waterfall](reports/charts/03_night_waterfall.png)
 
----
-
-## Live Dashboard
-
-<badge color="success">Live</badge>
-
-**Explore the deployed NightOwl Insights dashboard:**
-
-[https://night-owl-insights.streamlit.app/](https://night-owl-insights.streamlit.app/)
-
-The interactive Streamlit dashboard presents night-time business performance, city-level unit economics, delivery-fee experiment results, and supporting analytics.
-
----
 
 ## Dataset Description & Download
 
