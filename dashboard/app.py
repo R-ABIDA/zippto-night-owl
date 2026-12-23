@@ -28,39 +28,41 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 ui.inject_theme()
-
 st.markdown("""
 <style>
-/* Date input field */
+/* Date input text */
 div[data-testid="stDateInput"] input {
-    background-color: #EAF2FB !important;
     color: #000000 !important;
     -webkit-text-fill-color: #000000 !important;
-    border: 1px solid #8FB4DD !important;
-    border-radius: 10px !important;
+    background-color: #FFFFFF !important;
 }
 
-/* Calendar popup date numbers */
-div[data-testid="stDateInput"] [data-baseweb="calendar"] button,
-div[data-testid="stDateInput"] [data-baseweb="calendar"] button div {
+/* Selected text */
+div[data-testid="stDateInput"] input::selection {
     color: #000000 !important;
+    background-color: #DCE8F5 !important;
 }
 
-/* Calendar day labels */
-div[data-testid="stDateInput"] [data-baseweb="calendar"] [role="gridcell"] {
+/* Chrome date segments */
+div[data-testid="stDateInput"] input::-webkit-datetime-edit,
+div[data-testid="stDateInput"] input::-webkit-datetime-edit-day-field,
+div[data-testid="stDateInput"] input::-webkit-datetime-edit-month-field,
+div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field {
     color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
 }
 
-/* Selected date */
-div[data-testid="stDateInput"] [aria-selected="true"] {
-    color: #FFFFFF !important;
-    background-color: #2463A6 !important;
+div[data-testid="stDateInput"] input::-webkit-datetime-edit-day-field:focus,
+div[data-testid="stDateInput"] input::-webkit-datetime-edit-month-field:focus,
+div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field:focus {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    background-color: #DCE8F5 !important;
 }
 
-/* Focus border */
-div[data-testid="stDateInput"] input:focus {
-    border: 2px solid #2463A6 !important;
-    box-shadow: 0 0 0 2px rgba(36, 99, 166, 0.15) !important;
+/* Calendar popup numbers */
+div[data-testid="stDateInput"] [data-baseweb="calendar"] button {
+    color: #000000 !important;
 }
 </style>
 """, unsafe_allow_html=True)
