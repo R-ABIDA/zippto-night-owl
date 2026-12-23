@@ -4,6 +4,7 @@
 [![SQL](https://img.shields.io/badge/SQL-PostgreSQL%20%7C%20SQLite-142B4A)](sql/)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B)](dashboard/app.py)
 [![Tests](https://img.shields.io/badge/Tests-25%2F25%20Passed-16A34A)](tests/)
+[![Live Dashboard](https://img.shields.io/badge/Live-Dashboard-16A34A)](https://night-owl-insights.streamlit.app/)
 
 > **Executive Decision: CONTINUE SELECTIVELY** — Restore the ₹25 night delivery fee immediately, keep night delivery ON in **Bengaluru (+₹10.58/order at ₹25 fee)** and **Mumbai (+₹4.31/order at ₹25 fee)**, and consolidate/pause low-density night stores in **Hyderabad (−₹38.24/order)** and **Gurugram (−₹37.14/order)**.
 
@@ -37,8 +38,22 @@ This end-to-end analytics project cleans every planted data quality issue, recon
 ### Visual Highlights
 
 ![Night Contribution Margin by City & Fee Policy](reports/charts/04_city_night_profitability.png)
+
 ![Free-Delivery Lift Decay (Novelty Effect)](reports/charts/05_experiment_novelty.png)
+
 ![Night Order Economics Waterfall](reports/charts/03_night_waterfall.png)
+
+---
+
+## Live Dashboard
+
+<badge color="success">Live</badge>
+
+**Explore the deployed NightOwl Insights dashboard:**
+
+[https://night-owl-insights.streamlit.app/](https://night-owl-insights.streamlit.app/)
+
+The interactive Streamlit dashboard presents night-time business performance, city-level unit economics, delivery-fee experiment results, and supporting analytics.
 
 ---
 
@@ -82,12 +97,12 @@ zippto-night-owl/
 │   └── processed/                  # Analytical summaries, JSON audits, parquet & SQLite DB
 ├── notebooks/                      # 01 exploration → 05 forecasting notebooks
 ├── sql/                            # 01_schema.sql → 06_experiment_analysis.sql (PostgreSQL 15+)
-├── src/                            # Modular Python pipeline (cleaning, validation, economics, experiment, forecast, PDF)
-├── dashboard/                      # Interactive 8-page Streamlit + Plotly BI application
-├── reports/                        # CFO_Memo.pdf (1-page), Final_Report.pdf (10-page), CSV audits, 300-DPI charts
-├── outputs/                        # city_metrics.csv, hourly_metrics.csv, weekly_metrics.csv (+ gitignored full order CSVs)
-├── tests/                          # 15 automated pytest checks
-├── .streamlit/config.toml          # Streamlit theme & headless server configuration
+├── src/                             # Modular Python pipeline (cleaning, validation, economics, experiment, forecast, PDF)
+├── dashboard/                       # Interactive 8-page Streamlit + Plotly BI application
+├── reports/                         # CFO_Memo.pdf (1-page), Final_Report.pdf (10-page), CSV audits, 300-DPI charts
+├── outputs/                         # city_metrics.csv, hourly_metrics.csv, weekly_metrics.csv (+ gitignored full order CSVs)
+├── tests/                           # Automated pytest checks
+├── .streamlit/config.toml           # Streamlit theme & headless server configuration
 ├── requirements.txt
 ├── LICENSE
 └── README.md
@@ -111,26 +126,22 @@ python -m src.experiment_analysis
 python -m src.forecasting
 python -m src.report_generator
 
-# 4. Run automated test suite (25/25 passing, incl. live PostgreSQL check)
+# 4. Run automated test suite
 pytest tests/ -v
 
 # 5. Launch the interactive Streamlit BI dashboard
 streamlit run dashboard/app.py
 ```
 
-### PostgreSQL Setup (Verified Live on Neon PostgreSQL)
+### PostgreSQL Setup
 
-All 6 SQL scripts in `sql/` (`01_schema.sql` through `06_experiment_analysis.sql`) use canonical **PostgreSQL 15+** syntax (`TRUE`/`FALSE`, `::NUMERIC`, explicit `INSERT` column lists, idempotent `TRUNCATE`). Every statement across `02`, `04`, `05`, and `06` plus the `03_cleaning.sql` CTE pipeline was executed and verified directly against **Neon PostgreSQL** (`11` tables, `1,078,068` total rows, exact match with Pandas/SQLite).
-
-To connect your own PostgreSQL instance (never commit `.env` or passwords):
+The project includes PostgreSQL SQL scripts and a local SQLite workflow. Configure your own PostgreSQL connection using environment variables; never commit `.env` files or database passwords.
 
 ```bash
 cp .env.example .env
-# Edit .env with your DATABASE_URL (or PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD)
+# Edit .env with your DATABASE_URL or PostgreSQL connection details
 python -m src.setup_postgres
 ```
-
-When `DATABASE_URL` is absent or unreachable, `src/db.py` automatically falls back to the local SQLite database (`data/processed/zippto_night_owl.db`) and adapts PostgreSQL boolean syntax transparently.
 
 ---
 
@@ -141,15 +152,6 @@ When `DATABASE_URL` is absent or unreachable, `src/db.py` automatically falls ba
 - **12 Business Questions (with SQL):** [`reports/business_answers.csv`](reports/business_answers.csv)
 - **Data Quality Audit Table:** [`reports/data_quality_report.csv`](reports/data_quality_report.csv)
 - **Experiment Statistical Results:** [`reports/experiment_results.csv`](reports/experiment_results.csv)
-
-## Streamlit Community Cloud Deployment
-
-1. Push this repository to a **public GitHub repository**.
-2. In [Streamlit Community Cloud](https://share.streamlit.io/), click **New app** → select repo → set Main file path to `dashboard/app.py`.
-3. In **App Settings → Secrets**, configure **one** data source (see [`.streamlit/secrets.toml.example`](.streamlit/secrets.toml.example)):
-   - **`DATABASE_URL`** — pull live tables from PostgreSQL (recommended, e.g., Neon) on first boot, **or**
-   - **`DATA_URL`** — download the official dataset ZIP and run the full reproducible cleaning pipeline automatically on first boot.
-4. `src/bootstrap_data.py` handles cloud initialization safely with zero hardcoded credentials or local path dependencies.
 
 ---
 
@@ -164,4 +166,3 @@ When `DATABASE_URL` is absent or unreachable, `src/db.py` automatically falls ba
 - Fixed store-night cost (₹2,300) and packaging (₹7) are assumed uniform across all four cities per `cost_sheet.json`.
 - Account tenure shows a small but statistically detectable baseline imbalance (`SMD = -0.026`, `p = 0.009`).
 - Bonus 1 (daytime ordering of night customers) is observational and does not prove causality.
-
