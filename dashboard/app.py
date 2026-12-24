@@ -60,25 +60,6 @@ div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field {
     -webkit-text-fill-color: #000000 !important;
 }
 </style>
-/* Sidebar headings and text in white */
-[data-testid="stSidebar"] h1,
-[data-testid="stSidebar"] h2,
-[data-testid="stSidebar"] h3,
-[data-testid="stSidebar"] label,
-[data-testid="stSidebar"] p,
-[data-testid="stSidebar"] .stCaption {
-    color: #FFFFFF !important;
-}
-
-/* Navigation radio labels */
-[data-testid="stSidebar"] div[role="radiogroup"] label {
-    color: #FFFFFF !important;
-}
-
-/* Sidebar filter labels */
-[data-testid="stSidebar"] [data-testid="stWidgetLabel"] {
-    color: #FFFFFF !important;
-}
 """, unsafe_allow_html=True)
 
 
