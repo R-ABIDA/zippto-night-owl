@@ -160,8 +160,10 @@ with st.sidebar:
     st.markdown("---")
     db_info = get_db_status()
     st.caption(f"DB Backend: **{db_info['label']}**")
+    st.caption(f"Data Loading: **{data['data_source']}**")
     st.caption("Data: Zippto Night Owl v1.1 (16 weeks: Aug 3 – Nov 22, 2026)")
 
+   
 # Apply sidebar filters
 if isinstance(date_range, tuple) and len(date_range) == 2:
     d_start, d_end = pd.Timestamp(date_range[0]), pd.Timestamp(date_range[1])
