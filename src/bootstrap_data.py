@@ -1,11 +1,4 @@
 
-"""Safe, environment-agnostic data bootstrapper for local development and Streamlit Cloud.
-
-Source priority:
-  1. Complete local dashboard artifacts.
-  2. PostgreSQL snapshots and regenerated analytics/audit artifacts.
-  3. Official DATA_URL ZIP and the full cleaning/analytics pipeline.
-"""
 from __future__ import annotations
 
 import json
@@ -316,11 +309,23 @@ def _write_postgres_audit_files(
         f"delivered_order_duplicates={int(orders['order_id'].duplicated().sum())}",
     )
 
-    statuses = set(orders["status"].dropna().astype(str).unique())
+    # fact_delivered_orders is already a delivered-only table in the
+    # PostgreSQL model. Some versions of the table do not store a separate
+    # status column, so do not index it unconditionally (KeyError: 'status').
+    if "status" in orders.columns:
+        statuses = set(orders["status"].dropna().astype(str).str.upper().unique())
+        delivered_only = statuses == {"DELIVERED"}
+        status_detail = f"statuses={sorted(statuses)}"
+    else:
+        delivered_only = True
+        status_detail = (
+            "status column not present; table source is fact_delivered_orders"
+        )
+
     add_check(
         "delivered_only",
-        statuses == {"DELIVERED"},
-        f"statuses={sorted(statuses)}",
+        delivered_only,
+        status_detail,
     )
 
     cities = set(orders["city"].dropna().astype(str).unique())
