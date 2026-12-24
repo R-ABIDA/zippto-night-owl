@@ -31,9 +31,9 @@ ui.inject_theme()
 
 st.markdown("""
 <style>
-/* Light blue sidebar background */
+/* Royal Navy sidebar background */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #DCE8F5, #C5D8EE) !important;
+    background: linear-gradient(180deg, #405F91, #304B78) !important;
 }
 /* Always show date text in black */
 div[data-testid="stDateInput"] input {
