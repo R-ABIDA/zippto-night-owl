@@ -10,11 +10,11 @@
 
 ## Live Dashboard
 
-**Explore NightOwl Insights:**
+**Explore NightOwl Insights**
 
 🔗 https://night-owl-insights.streamlit.app/
 
-The interactive Streamlit dashboard presents night-time business performance, city-level unit economics, delivery-fee experiment results, customer behavior and supporting analytics.
+The interactive Streamlit dashboard presents night-time business performance, city-level unit economics, delivery-fee experiment results, customer behavior, forecasting and supporting analytics.
 
 ---
 
@@ -22,17 +22,17 @@ The interactive Streamlit dashboard presents night-time business performance, ci
 
 **Executive Decision: CONTINUE SELECTIVELY**
 
-Restore the ₹25 night delivery fee immediately. Keep night delivery active in:
+Restore the ₹25 night delivery fee. Continue night delivery selectively in:
 
 - **Bengaluru:** +₹10.58 contribution margin per order.
 - **Mumbai:** +₹4.31 contribution margin per order.
 
 Review and consolidate low-density night operations in:
 
-- **Hyderabad:** −₹38.24 per order.
-- **Gurugram:** −₹37.14 per order.
+- **Hyderabad:** −₹38.24 contribution margin per order.
+- **Gurugram:** −₹37.14 contribution margin per order.
 
-These city-level figures represent the control fee policy in the analysis.
+These city-level figures represent the control fee policy in the analysis. They should not be confused with the blended actual night contribution margin of −₹21.52 per order.
 
 ## Business Problem
 
@@ -40,9 +40,9 @@ Zippto is a 10-minute grocery delivery platform that launched midnight-to-4 AM (
 
 A randomized 50/50 free-delivery experiment was conducted across 42,000 assigned users.
 
-The business question:
+**The business question:**
 
-**Does late-night delivery create sustainable contribution margin, or does it increase order volume at the expense of profitability?**
+Does late-night delivery create sustainable contribution margin, or does it increase order volume at the expense of profitability?
 
 This project combines data cleaning, SQL analytics, unit economics, experiment evaluation, forecasting and an interactive BI dashboard to support business decisions.
 
@@ -63,12 +63,18 @@ This project combines data cleaning, SQL analytics, unit economics, experiment e
 | Experiment assigned users | 42,000 |
 | Free-delivery subsidy cost | ₹3,93,850 |
 
-### Experiment Insights
+## Experiment Insights
 
-- Free delivery produced an average lift of +14.85% over the eight-week post-launch period.
-- The initial weekly lift was +36.6%.
-- By Week 16, the measured lift had declined to −0.03%.
-- The results indicate a novelty effect and raise questions about the long-term sustainability of the subsidy.
+The randomized free-delivery experiment evaluated night orders per assigned user.
+
+- Free delivery generated **0.7467 night orders per assigned user**.
+- The control group generated **0.6501 night orders per assigned user**.
+- The resulting relative lift was **+14.85%**.
+- The initial weekly lift was approximately **+36.6%**.
+- By Week 16, the measured weekly lift had declined to approximately **−0.03%**.
+- Night contribution margin per order was −₹32.91 for free delivery versus −₹8.31 for the control group.
+
+The results indicate that free delivery increased order volume but weakened night-time contribution economics. The declining weekly lift also raises concerns about the sustainability of the subsidy.
 
 ## Project Objectives
 
@@ -160,8 +166,8 @@ zippto-night-owl/
 │
 ├── sql/
 │   ├── 01_schema.sql
-│   ├── 02_data_cleaning.sql
-│   ├── 03_data_validation.sql
+│   ├── 02_data_quality.sql
+│   ├── 03_cleaning.sql
 │   ├── 04_business_questions.sql
 │   ├── 05_unit_economics.sql
 │   └── 06_experiment_analysis.sql
@@ -178,60 +184,72 @@ zippto-night-owl/
 
 ### 1. Clone the repository
 
-```bash
+```powershell
 git clone https://github.com/R-ABIDA/zippto-night-owl.git
 cd zippto-night-owl
 ```
 
 ### 2. Install dependencies
 
-```bash
+```powershell
 pip install -r requirements.txt
 ```
 
 ### 3. Download the dataset
 
-Download and extract the official dataset into `data/raw/extracted/`.
+Download and extract the official dataset into:
 
-- Dataset ZIP: https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip
-- Business Questions: https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797841249760-zippto_12_questions.txt
-
-### 4. Run the analytics pipeline
-
-```bash
-python -m src.data_cleaning
-python -m src.data_validation
-python -m src.unit_economics
-python -m src.experiment_analysis
-python -m src.forecasting
-python -m src.report_generator
+```text
+data/raw/extracted/
 ```
+
+- **Dataset ZIP:** https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip
+- **Business Questions:** https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797841249760-zippto_12_questions.txt
+
+### 4. Configure environment variables
+
+Create your local environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Add your PostgreSQL connection details to `.env` when using the live PostgreSQL integration.
 
 ### 5. Run the tests
 
-```bash
+```powershell
 python -m pytest -v
 ```
 
+**Latest verified local test result:**
+
+```text
+25 passed
+0 skipped
+0 failed
+```
+
+The test suite covers data cleaning, business metrics, dashboard reconciliation, SQL validation, experiment analysis, forecasting, unit economics and live PostgreSQL integration.
+
 ### 6. Launch the dashboard
 
-```bash
+```powershell
 streamlit run dashboard/app.py
 ```
 
 ## PostgreSQL Configuration
 
-The project includes PostgreSQL SQL scripts and a local SQLite workflow.
+The project supports PostgreSQL for database operations and SQLite as a local analytical fallback.
 
-Configure your database connection using environment variables.
+Configure the PostgreSQL connection using the `DATABASE_URL` environment variable when running live PostgreSQL integration tests.
 
-```bash
-cp .env.example .env
-```
+For Streamlit Community Cloud deployment, configure the appropriate secret:
 
-Add your database connection details to `.env`. Never commit database passwords, API keys or Streamlit secrets to GitHub.
+- `DATABASE_URL` for PostgreSQL database access and bootstrap.
+- `DATA_URL` when using the external data-loading route supported by the dashboard bootstrap.
 
-For Streamlit Community Cloud deployment, configure the required `DATABASE_URL` or `DATA_URL` in the app's Secrets settings.
+Never commit database passwords, API keys, `.env` files or Streamlit secrets to GitHub.
 
 ## Deliverables
 
@@ -257,8 +275,8 @@ For Streamlit Community Cloud deployment, configure the required `DATABASE_URL` 
 
 B.Tech — Artificial Intelligence and Data Science
 
-- GitHub: https://github.com/R-ABIDA
-- Portfolio: https://abida-portfolio-website.vercel.app/
+- **GitHub:** https://github.com/R-ABIDA
+- **Portfolio:** https://abida-portfolio-website.vercel.app/
 
 ---
 
