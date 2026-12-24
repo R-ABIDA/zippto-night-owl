@@ -29,7 +29,16 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pytest
+
+      - name: Download and prepare assignment data
+        env:
+          DATA_URL: https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip
+        run: |
+          python -c "import os; from src.bootstrap_data import _bootstrap_from_data_url; _bootstrap_from_data_url(os.environ['DATA_URL'])"
+
+      - name: Verify generated datasets
+        run: |
+          python -c "from src import config; required=['analytical_orders.parquet','store_night_calendar.parquet','experiment_user_level.parquet']; missing=[f for f in required if not (config.DATA_PROCESSED_DIR / f).is_file()]; assert not missing, f'Missing datasets: {missing}'; assert config.SQLITE_DB_PATH.is_file(), 'SQLite database missing'; print('All required datasets and SQLite database are ready.')"
 
       - name: Run test suite
         run: |
