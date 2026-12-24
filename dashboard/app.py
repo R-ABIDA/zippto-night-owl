@@ -31,6 +31,10 @@ ui.inject_theme()
 
 st.markdown("""
 <style>
+/* Sidebar background colour only */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #1E2E4B, #25385D) !important;
+}
 /* Always show date text in black */
 div[data-testid="stDateInput"] input {
     color: #000000 !important;
