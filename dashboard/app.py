@@ -31,6 +31,10 @@ ui.inject_theme()
 
 st.markdown("""
 <style>
+/* Sidebar background colour only */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #1E2E4B, #25385D) !important;
+}
 /* Always show date text in black */
 div[data-testid="stDateInput"] input {
     color: #000000 !important;
@@ -54,6 +58,26 @@ div[data-testid="stDateInput"] input::-webkit-datetime-edit-month-field,
 div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field {
     color: #000000 !important;
     -webkit-text-fill-color: #000000 !important;
+}
+
+/* Sidebar headings and text in white */
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] .stCaption {
+    color: #FFFFFF !important;
+}
+
+/* Navigation radio labels */
+[data-testid="stSidebar"] div[role="radiogroup"] label {
+    color: #FFFFFF !important;
+}
+
+/* Sidebar filter labels */
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] {
+    color: #FFFFFF !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -136,8 +160,10 @@ with st.sidebar:
     st.markdown("---")
     db_info = get_db_status()
     st.caption(f"DB Backend: **{db_info['label']}**")
+    st.caption(f"Data Loading: **{data['data_source']}**")
     st.caption("Data: Zippto Night Owl v1.1 (16 weeks: Aug 3 – Nov 22, 2026)")
 
+   
 # Apply sidebar filters
 if isinstance(date_range, tuple) and len(date_range) == 2:
     d_start, d_end = pd.Timestamp(date_range[0]), pd.Timestamp(date_range[1])

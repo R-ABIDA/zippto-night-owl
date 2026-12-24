@@ -6,164 +6,278 @@
 [![Tests](https://img.shields.io/badge/Tests-25%2F25%20Passed-16A34A)](tests/)
 [![Live Dashboard](https://img.shields.io/badge/Live-Dashboard-16A34A)](https://night-owl-insights.streamlit.app/)
 
-
 ---
 
 ## Live Dashboard
 
-<badge color="success">Live</badge>
+**Explore NightOwl Insights**
 
-**Explore the deployed NightOwl Insights dashboard:**
+🔗 https://night-owl-insights.streamlit.app/
 
-[https://night-owl-insights.streamlit.app/](https://night-owl-insights.streamlit.app/)
-
-The interactive Streamlit dashboard presents night-time business performance, city-level unit economics, delivery-fee experiment results, and supporting analytics.
+The interactive Streamlit dashboard presents night-time business performance, city-level unit economics, delivery-fee experiment results, customer behavior, forecasting and supporting analytics.
 
 ---
-> **Executive Decision: CONTINUE SELECTIVELY** — Restore the ₹25 night delivery fee immediately, keep night delivery ON in **Bengaluru (+₹10.58/order at ₹25 fee)** and **Mumbai (+₹4.31/order at ₹25 fee)**, and consolidate/pause low-density night stores in **Hyderabad (−₹38.24/order)** and **Gurugram (−₹37.14/order)**.
 
----
+## Executive Summary
+
+**Executive Decision: CONTINUE SELECTIVELY**
+
+Restore the ₹25 night delivery fee. Continue night delivery selectively in:
+
+- **Bengaluru:** +₹10.58 contribution margin per order.
+- **Mumbai:** +₹4.31 contribution margin per order.
+
+Review and consolidate low-density night operations in:
+
+- **Hyderabad:** −₹38.24 contribution margin per order.
+- **Gurugram:** −₹37.14 contribution margin per order.
+
+These city-level figures represent the control fee policy in the analysis. They should not be confused with the blended actual night contribution margin of −₹21.52 per order.
 
 ## Business Problem
 
-Zippto (a 10-minute grocery delivery platform) launched **midnight-to-4 AM (00:00–03:59 IST)** delivery across four cities on **28 September 2026** (Week 9 of a 16-week dataset) and ran a randomized 50/50 **free-delivery experiment** across **42,000 assigned users**.
+Zippto is a 10-minute grocery delivery platform that launched midnight-to-4 AM (00:00–03:59 IST) delivery across four cities on **28 September 2026**, corresponding to Week 9 of a 16-week dataset.
 
-- **CFO view:** Late-night operations are losing money.
-- **Growth view:** Night delivery builds habits and increases long-term engagement.
+A randomized 50/50 free-delivery experiment was conducted across 42,000 assigned users.
 
-This end-to-end analytics project cleans every planted data quality issue, reconciles exact unit economics (including a complete store-night fixed-cost calendar), answers all **12 mandatory business questions** in SQL & Python, rigorously evaluates the randomized experiment (including novelty decay), delivers an interactive **8-page Streamlit BI dashboard**, and compiles a **1-page CFO Decision Memo** plus a **10-page Final PDF Report**.
+**The business question:**
 
----
+Does late-night delivery create sustainable contribution margin, or does it increase order volume at the expense of profitability?
 
-## Key Findings at a Glance
+This project combines data cleaning, SQL analytics, unit economics, experiment evaluation, forecasting and an interactive BI dashboard to support business decisions.
 
-| Metric | Result | Business Takeaway |
-|---|---|---|
-| **Cleaned Delivered Orders (16 wks)** | **316,981** (173,726 post-launch) | Reconciled exactly to 340,249 raw rows |
-| **Post-Launch Night Share** | **16.89%** (29,343 orders) | Meaningful volume across 16 night-enabled stores |
-| **Blended Night CM / Order** | **−₹21.52** (Total: **−₹6,31,513**) | vs **+₹97.17** Day (**+₹1,40,30,314**) |
-| **Control (₹25 fee) Night CM / Order** | **Bengaluru +₹10.58 \| Mumbai +₹4.31** | **Hyderabad −₹38.24 \| Gurugram −₹37.14** |
-| **Night Repeat Rate (2+ orders)** | **85.72%** (7,687 / 8,968 customers) | Strong repeat intent within 8 weeks |
-| **Night Refund Rate (GMV basis)** | **2.72%** vs **1.81%** Day | Inherited parent IST timestamp (+6h lag fixed!) |
-| **Free-Delivery Experiment Lift** | **+14.85%** 8-wk avg (`p = 1.66e-10`) | **Decayed from +36.6% (Wk 9) → −0.03% (Wk 16)** |
-| **Free-Delivery Subsidy Cost** | **₹3,93,850** (`₹25 × 15,754 orders`) | Night CM/user **−₹24.58** vs **−₹5.41** control |
-| **Daytime Halo (Observational)** | **3.439 vs 3.437** day orders | No evidence of daytime ordering spillover |
+## Key Findings
 
-### Visual Highlights
+| Metric | Result |
+|---|---:|
+| Cleaned delivered orders | 316,981 |
+| Post-launch delivered orders | 173,726 |
+| Post-launch night orders | 29,343 |
+| Post-launch night order share | 16.89% |
+| Blended night contribution margin/order | −₹21.52 |
+| Day contribution margin/order | +₹97.17 |
+| Night repeat rate | 85.72% |
+| Night refund rate | 2.72% |
+| Day refund rate | 1.81% |
+| Free-delivery experiment lift | +14.85% |
+| Experiment assigned users | 42,000 |
+| Free-delivery subsidy cost | ₹3,93,850 |
 
-![Night Contribution Margin by City & Fee Policy](reports/charts/04_city_night_profitability.png)
+## Experiment Insights
 
-![Free-Delivery Lift Decay (Novelty Effect)](reports/charts/05_experiment_novelty.png)
+The randomized free-delivery experiment evaluated night orders per assigned user.
 
-![Night Order Economics Waterfall](reports/charts/03_night_waterfall.png)
+- Free delivery generated **0.7467 night orders per assigned user**.
+- The control group generated **0.6501 night orders per assigned user**.
+- The resulting relative lift was **+14.85%**.
+- The initial weekly lift was approximately **+36.6%**.
+- By Week 16, the measured weekly lift had declined to approximately **−0.03%**.
+- Night contribution margin per order was −₹32.91 for free delivery versus −₹8.31 for the control group.
 
+The results indicate that free delivery increased order volume but weakened night-time contribution economics. The declining weekly lift also raises concerns about the sustainability of the subsidy.
 
-## Dataset Description & Download
+## Project Objectives
 
-> Raw dataset files are intentionally excluded via `.gitignore` to respect dataset redistribution terms. Download them locally into `data/raw/extracted/` before re-running the pipeline:
-
-- **Dataset ZIP (v1.1):** `https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip`
-- **12 Business Questions:** `https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797841249760-zippto_12_questions.txt`
-
-| File | Rows | Description |
-|---|---:|---|
-| `orders.csv` | 340,249 | 16 weeks of raw orders (mixed UTC/IST, messy cities, `-R` refunds, duplicates, test orders) |
-| `customers.csv` | 42,000 | Customer master (`city`, `signup_date`) |
-| `stores.csv` | 28 | Store master (`7/city`; `4/city` `night_enabled=True`) |
-| `riders.csv` | 240 | Rider master (`60/city`) |
-| `experiment_assignment.csv` | 42,000 | User-level random assignment (`free_delivery` vs `control` on `2026-09-28`) |
-| `cost_rider_by_hour.csv` | 24 | Hourly rider payout (₹58 night / ₹42 shoulder / ₹34 day) |
-| `cost_sheet.json` | — | `22%` gross margin on `(GMV - discount) + delivery_fee`, `₹7` packaging, `₹2,300/store-night` |
-
----
+1. Clean and validate the raw datasets.
+2. Standardize timestamps and city names.
+3. Identify and remove duplicate and test orders.
+4. Reconcile refunds with parent orders.
+5. Calculate night and daytime unit economics.
+6. Include fixed store-night costs, including zero-order nights.
+7. Answer all 12 mandatory business questions using SQL and Python.
+8. Evaluate the free-delivery experiment statistically.
+9. Analyze customer behavior and repeat ordering.
+10. Build an interactive Streamlit dashboard.
+11. Generate a CFO decision memo and final analytical report.
+12. Develop a four-week night-demand forecast.
 
 ## Data Quality & Methodology
 
-1. **Timestamp Normalization (`UTC → Asia/Kolkata`):** Identified all **102,224 raw rows** with `source_system='legacy_pos'` (ISO `...Z` UTC suffix). Post-conversion hourly curve matches native IST `app` hour-for-hour with **0 orders** in the closed `04:00–05:59 IST` window.
-2. **City Standardization:** Mapped **13 raw spellings** (`Bangalore`, `BLR`, `bengaluru `, `Bombay`, `mumbai`, `Gurgaon`, `gurugram`, `Hyd`, `hyderabad `) across **102,359 raw rows** into 4 canonical cities.
-3. **Deduplication (`order_id`):** Removed **3,702 duplicate rows** (`1,133` exact raw duplicates + `2,569` cross-source/city-spelling copies detected only *after* normalizing!).
-4. **Refund Reconciliation & +6h Lag Fix:** Deduplicated `10,128` raw `REFUNDED` rows to **10,005** unique negative rows (`-R` suffix), linked to parent delivered orders by `order_id`, and **inherited the parent order's IST timestamp/night flag** (preventing **4,303 night refunds** stamped +6h later from being misattributed to morning!).
-5. **Test Order Exclusion:** Removed **917 raw rows** (`900` unique `is_test=True`, `customer_id='C_TEST_QA'`, including 168 `gmv=₹1.0` rows with `discount > gmv`).
-6. **Store-Night Fixed-Cost Calendar:** Complete `CROSS JOIN` of **16 night-enabled stores × 56 nights = 896 store-nights (₹20,60,800)**. Zero-order nights = `0` in this dataset (min 10, median 31, max 66 orders/store-night); unit tests explicitly confirm zero-order nights are retained as unused fixed cost.
-7. **Experiment Methodology:** Strictly **user-level** denominators (`n = 42,000`), SRM & balance checks (`SMD`), two-proportion z-tests, Welch t-tests, 2,000-iteration user-level bootstrap 95% CIs, and weekly novelty-effect regression (`-4.26 pp/week`, `p = 0.0022`).
+The project addresses the following data quality challenges:
 
----
+- **Timestamp normalization:** Converted legacy UTC timestamps into Asia/Kolkata time.
+- **City standardization:** Mapped inconsistent city spellings into four canonical cities.
+- **Duplicate handling:** Removed duplicate records after normalization.
+- **Refund reconciliation:** Linked refund records to parent orders and inherited the parent order's timestamp for correct night classification.
+- **Test order exclusion:** Removed test records from the analytical dataset.
+- **Fixed-cost accounting:** Included the complete store-night calendar for 16 night-enabled stores across 56 nights.
+- **Experiment evaluation:** Used user-level denominators, sample-ratio checks, balance checks, statistical tests and bootstrap confidence intervals.
+
+## Technology Stack
+
+| Area | Technologies |
+|---|---|
+| Programming | Python |
+| Data Analysis | Pandas, NumPy |
+| Database | PostgreSQL, SQLite |
+| Query Language | SQL |
+| Visualization | Plotly, Matplotlib |
+| Dashboard | Streamlit |
+| Statistical Analysis | SciPy, Statsmodels |
+| Forecasting | Python, Scikit-learn |
+| Testing | Pytest |
+| Reporting | ReportLab |
+
+## Interactive Dashboard
+
+**NightOwl Insights — Turning Night-Time Data into Smarter Business Decisions**
+
+Dashboard sections:
+
+1. Executive Overview
+2. Night vs Day Analysis
+3. Unit Economics
+4. City Performance
+5. Customer Analytics
+6. Experiment Analysis
+7. Forecast & Ask the Data
+8. Data Quality & Audit
+
+The dashboard includes interactive filters, KPI cards, charts, analytical summaries and CSV exports.
+
+🔗 **Live Dashboard:** https://night-owl-insights.streamlit.app/
 
 ## Repository Structure
 
 ```text
 zippto-night-owl/
+│
+├── dashboard/
+│   ├── __init__.py
+│   ├── app.py
+│   ├── charts.py
+│   └── components.py
+│
 ├── data/
-│   ├── raw/                        # Untouched source files (gitignored)
-│   └── processed/                  # Analytical summaries, JSON audits, parquet & SQLite DB
-├── notebooks/                      # 01 exploration → 05 forecasting notebooks
-├── sql/                            # 01_schema.sql → 06_experiment_analysis.sql (PostgreSQL 15+)
-├── src/                             # Modular Python pipeline (cleaning, validation, economics, experiment, forecast, PDF)
-├── dashboard/                       # Interactive 8-page Streamlit + Plotly BI application
-├── reports/                         # CFO_Memo.pdf (1-page), Final_Report.pdf (10-page), CSV audits, 300-DPI charts
-├── outputs/                         # city_metrics.csv, hourly_metrics.csv, weekly_metrics.csv (+ gitignored full order CSVs)
-├── tests/                           # Automated pytest checks
-├── .streamlit/config.toml           # Streamlit theme & headless server configuration
+│   ├── raw/
+│   └── processed/
+│
+├── notebooks/
+│
+├── outputs/
+│
+├── reports/
+│   ├── charts/
+│   ├── CFO_Memo.pdf
+│   ├── Zippto_Night_Owl_Final_Report.pdf
+│   ├── business_answers.csv
+│   ├── data_quality_report.csv
+│   └── experiment_results.csv
+│
+├── sql/
+│   ├── 01_schema.sql
+│   ├── 02_data_quality.sql
+│   ├── 03_cleaning.sql
+│   ├── 04_business_questions.sql
+│   ├── 05_unit_economics.sql
+│   └── 06_experiment_analysis.sql
+│
+├── src/
+├── tests/
+├── .env.example
+├── .gitignore
 ├── requirements.txt
-├── LICENSE
 └── README.md
 ```
 
----
+## Run the Project Locally
 
-## How to Run Locally
+### 1. Clone the repository
 
-```bash
-# 1. Install dependencies
+```powershell
+git clone https://github.com/R-ABIDA/zippto-night-owl.git
+cd zippto-night-owl
+```
+
+### 2. Install dependencies
+
+```powershell
 pip install -r requirements.txt
+```
 
-# 2. Download & extract the official ZIP into data/raw/extracted/
+### 3. Download the dataset
 
-# 3. Run cleaning, validation, unit economics, 12 SQL answers, experiment, forecast & PDFs
-python -m src.data_cleaning
-python -m src.data_validation
-python -m src.unit_economics
-python -m src.experiment_analysis
-python -m src.forecasting
-python -m src.report_generator
+Download and extract the official dataset into:
 
-# 4. Run automated test suite
-pytest tests/ -v
+```text
+data/raw/extracted/
+```
 
-# 5. Launch the interactive Streamlit BI dashboard
+- **Dataset ZIP:** https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip
+- **Business Questions:** https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797841249760-zippto_12_questions.txt
+
+### 4. Configure environment variables
+
+Create your local environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Add your PostgreSQL connection details to `.env` when using the live PostgreSQL integration.
+
+### 5. Run the tests
+
+```powershell
+python -m pytest -v
+```
+
+**Latest verified local test result:**
+
+```text
+25 passed
+0 skipped
+0 failed
+```
+
+The test suite covers data cleaning, business metrics, dashboard reconciliation, SQL validation, experiment analysis, forecasting, unit economics and live PostgreSQL integration.
+
+### 6. Launch the dashboard
+
+```powershell
 streamlit run dashboard/app.py
 ```
 
-### PostgreSQL Setup
+## PostgreSQL Configuration
 
-The project includes PostgreSQL SQL scripts and a local SQLite workflow. Configure your own PostgreSQL connection using environment variables; never commit `.env` files or database passwords.
+The project supports PostgreSQL for database operations and SQLite as a local analytical fallback.
 
-```bash
-cp .env.example .env
-# Edit .env with your DATABASE_URL or PostgreSQL connection details
-python -m src.setup_postgres
-```
+Configure the PostgreSQL connection using the `DATABASE_URL` environment variable when running live PostgreSQL integration tests.
 
----
+For Streamlit Community Cloud deployment, configure the appropriate secret:
 
-## Deliverables & Reports
+- `DATABASE_URL` for PostgreSQL database access and bootstrap.
+- `DATA_URL` when using the external data-loading route supported by the dashboard bootstrap.
 
-- **1-Page CFO Decision Memo:** [`reports/CFO_Memo.pdf`](reports/CFO_Memo.pdf)
-- **Full 10-Page Final Report:** [`reports/Zippto_Night_Owl_Final_Report.pdf`](reports/Zippto_Night_Owl_Final_Report.pdf)
-- **12 Business Questions (with SQL):** [`reports/business_answers.csv`](reports/business_answers.csv)
-- **Data Quality Audit Table:** [`reports/data_quality_report.csv`](reports/data_quality_report.csv)
-- **Experiment Statistical Results:** [`reports/experiment_results.csv`](reports/experiment_results.csv)
+Never commit database passwords, API keys, `.env` files or Streamlit secrets to GitHub.
 
----
+## Deliverables
 
-## GitHub Topics
-
-`data-analytics` `python` `sql` `postgresql` `streamlit` `business-intelligence` `experimentation` `unit-economics` `data-visualization` `pandas`
+- **Live Dashboard:** https://night-owl-insights.streamlit.app/
+- **GitHub Repository:** https://github.com/R-ABIDA/zippto-night-owl
+- **CFO Decision Memo:** `reports/CFO_Memo.pdf`
+- **Final Analytical Report:** `reports/Zippto_Night_Owl_Final_Report.pdf`
+- **12 Business Questions:** `reports/business_answers.csv`
+- **Data Quality Audit:** `reports/data_quality_report.csv`
+- **Experiment Results:** `reports/experiment_results.csv`
 
 ## Limitations
 
-- Post-launch window is 8 weeks (56 nights); longer-term retention and LTV remain uncertain.
-- No SKU-level data to isolate item margins or root causes of the 2.72% night refund rate.
-- Fixed store-night cost (₹2,300) and packaging (₹7) are assumed uniform across all four cities per `cost_sheet.json`.
-- Account tenure shows a small but statistically detectable baseline imbalance (`SMD = -0.026`, `p = 0.009`).
-- Bonus 1 (daytime ordering of night customers) is observational and does not prove causality.
+- The post-launch observation period covers eight weeks, so longer-term retention and lifetime value remain uncertain.
+- SKU-level data is unavailable to isolate product-level margins.
+- Fixed store-night and packaging costs are assumed uniform across cities.
+- The daytime halo analysis is observational and does not establish causality.
+- The free-delivery experiment shows a declining weekly lift, so longer-term effects require further monitoring.
+
+## Author
+
+**R. Abida**
+
+B.Tech — Artificial Intelligence and Data Science
+
+- **GitHub:** https://github.com/R-ABIDA
+- **Portfolio:** https://abida-portfolio-website.vercel.app/
+
+---
+
+*Zippto Night Owl — Turning Night-Time Data into Smarter Business Decisions.*
