@@ -100,9 +100,13 @@ div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field {
     color: #FFFFFF !important;
 }
 
-/* Make sidebar arrows white */
-[data-testid="stSidebar"] button svg,
-[data-testid="collapsedControl"] button svg {
+/* Make sidebar collapse and expand arrows white */
+[data-testid="stSidebarCollapse"] button,
+[data-testid="stSidebarCollapse"] button svg,
+[data-testid="stSidebarCollapse"] button svg path,
+[data-testid="collapsedControl"] button,
+[data-testid="collapsedControl"] button svg,
+[data-testid="collapsedControl"] button svg path {
     color: #FFFFFF !important;
     fill: #FFFFFF !important;
     stroke: #FFFFFF !important;
