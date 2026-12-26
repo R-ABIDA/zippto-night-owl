@@ -100,22 +100,33 @@ div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field {
     color: #FFFFFF !important;
 }
 
-/* Reduce top spacing in sidebar */
+/* =====================================
+   REDUCE TOP EMPTY SPACE — SIDEBAR
+===================================== */
 [data-testid="stSidebar"] [data-testid="stSidebarContent"] {
-    padding-top: 0.5rem !important;
+    padding-top: 0rem !important;
 }
 
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
-    gap: 0.35rem !important;
+    gap: 0.2rem !important;
+    padding-top: 0rem !important;
 }
 
-/* Reduce top spacing in main dashboard */
-section.main > div.block-container {
-    padding-top: 1rem !important;
+/* =====================================
+   REDUCE TOP EMPTY SPACE — MAIN DASHBOARD
+===================================== */
+[data-testid="stMainBlockContainer"] {
+    padding-top: 0.5rem !important;
+    margin-top: 0rem !important;
 }
 
-/* Keep dashboard content aligned */
-section.main > div.block-container > div {
+[data-testid="stAppViewBlockContainer"] {
+    padding-top: 0.5rem !important;
+}
+
+/* Remove extra space before the first dashboard element */
+[data-testid="stMainBlockContainer"] > div:first-child {
+    margin-top: 0rem !important;
     padding-top: 0rem !important;
 }
 </style>
