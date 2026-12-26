@@ -100,6 +100,24 @@ div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field {
     color: #FFFFFF !important;
 }
 
+/* Reduce top spacing in sidebar */
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    padding-top: 0.5rem !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    gap: 0.35rem !important;
+}
+
+/* Reduce top spacing in main dashboard */
+section.main > div.block-container {
+    padding-top: 1rem !important;
+}
+
+/* Keep dashboard content aligned */
+section.main > div.block-container > div {
+    padding-top: 0rem !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
