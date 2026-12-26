@@ -75,6 +75,17 @@ div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field {
     color: #FFFFFF !important;
 }
 
+/* Reduce vertical gap between sidebar navigation items */
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
+    gap: 0.15rem !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label {
+    margin-bottom: 0 !important;
+    padding-top: 0.1rem !important;
+    padding-bottom: 0.1rem !important;
+}
+
 /* Sidebar filter labels */
 [data-testid="stSidebar"] [data-testid="stWidgetLabel"] {
     color: #FFFFFF !important;
