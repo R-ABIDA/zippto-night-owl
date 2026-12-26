@@ -75,6 +75,25 @@ div[data-testid="stDateInput"] input::-webkit-datetime-edit-year-field {
     color: #FFFFFF !important;
 }
 
+/* Fix excessive vertical spacing in sidebar */
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    gap: 0.5rem !important;
+    justify-content: flex-start !important;
+}
+
+/* Reduce spacing below the sidebar title and caption */
+[data-testid="stSidebar"] h2 {
+    margin-bottom: 0.2rem !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+    margin-bottom: 0 !important;
+}
+
+/* Reduce spacing around navigation heading */
+[data-testid="stSidebar"] [data-testid="stRadio"] {
+    margin-top: 0 !important;
+}
 
 /* Sidebar filter labels */
 [data-testid="stSidebar"] [data-testid="stWidgetLabel"] {
